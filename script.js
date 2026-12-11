@@ -4,7 +4,7 @@
    最初の×は旧仕様（正解音声→せーのっ！→正解音声、後で再出題）
    最初の○までの時間が設定値を超え、最後が○ならその場でもう一度（1回のみ）。
    初期100問：混合二語文・三語文・短文。5セット/日、前回分の復習4語＋新出4語。
-   BGM: OtoLogic GB-Action-D08 Boss2 / 録音C7「せーのっ！」内蔵。
+   BGM・正解音：オリジナルシンセ音源 / 録音C7「せーのっ！」内蔵。
 */
 (() => {
 'use strict';
@@ -15,8 +15,6 @@ const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const KEY = 'surasura_star_mixed_v1';
 const CATALOG = 'mixed_reading_v1_100';
 const MIC_URL = 'https://i.postimg.cc/mrtdvb58/a-clean-isolated-illustration-on-a-white-backgrou.png';
-const BGM_URL = 'https://otologic.jp/sounds/bgm/pre/GB-Action-D08-2%28Boss2-Loop175%29.mp3';
-const JINGLE_URL = 'https://otologic.jp/sounds/se/pre2/Bell_Accent14-1%28High%29.mp3';
 const CUE_B64 = [
   'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/81jAAAAAAAAAAAAASW5mbwAAAA8AAAAaAAALrAAYGBghISEhKysrKzQ0NDQ9PT09RkZGRlBQUFlZWVliYmJia2tra3V1dXV+fn5+h4eHkJCQkJqampqjo6OjrKysrLW1tbW/v7+/yMjI0dHR0dra2trk5OTk7e3t7fb29vb///8AAAAATGF2YzYxLjE5AAAAAAAAAAAAAAAAJAJAAAAAAAAAC6znAZytAAAAAAAAAAAAAAD/8zjEABL6RbQACMTcYBlp9DIIwdgeKwwh5/mWZGVim6X//5mlYiMnSsRvKaPCN+U0s/I0eKOLJ/0v//+Q4IYQe5A4Io4sI5MLANj+Zd1GH0kAGERUQgcI0OJu7+hOYBRcIAJ/QRnJWUkiBP3/8zjEEx',
   'MaxiAAGEb4dZsfn+Y8C+8hl5AXwTIf+5+fuwAr1NPTf4Tm8LNN4Id8+ITwoL/BACugv/NLoEUDgjy75TYEQsEDNQs3+H6J5VQOIEAEoGTuBmQcDN9Cib7n8QIIDiEL0Qs4mgAAIj//8zjEJR27Hmw0GkHN+f0qcRP/pziF13d/R0bdQxdvqIHI9qNQmplQhGeo2193lBQgWgUEkFBQghvr3PbKCdG2u2jnVTIyec6zriggMQrqR9znWXUPYjDbdIGFGMDJ9PiPY0kNi5pgXAyjxyn/8zjEDRbbMngAQIcd2pahza8Y0fsSrFsk1E3MyFaVqG2/3p/Zt6gjDIjP+l7XSRG/esqIb9G1JgCxGcVDgrIIhC4OUGZxVcUQsqChSi6hG+bmijgpOh6YcXAjFTpq7HLW4f+LT86UCVGoSJz/8zjEEBhq/om6SMUR+220pUuK',
@@ -195,18 +193,49 @@ function context(){if(!ctx){const AC=window.AudioContext||window.webkitAudioCont
 function unlockAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(_){}try{context().resume()?.catch?.(()=>{});}catch(e){console.warn(e);}}
 function setBgmStatus(msg){if($('bgm-status'))$('bgm-status').textContent=msg;if($('bgm-preview'))$('bgm-preview').textContent=previewing?'■ 試聴を止める':'▶ BGMを試聴する';}
 function setBgmVol(n){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}data.settings.bgmLevel=Math.max(0,Math.min(.25,Number(n)||0));if(ctx)bgmGain.gain.setTargetAtTime(bgmVol(),ctx.currentTime,.02);$('bgm-level-label').textContent=Math.round(bgmVol()*100)+'%';persist();}
-function fallbackBgm(c){
-  const rate=22050,beat=60/140,notes=[72,76,79,76,74,77,81,79,76,79,84,81,79,76,74,72];
-  const b=c.createBuffer(1,Math.ceil(beat*16*rate),rate),arr=b.getChannelData(0);
-  notes.forEach((n,j)=>{const start=Math.floor(j*beat*rate),f=440*2**((n-69)/12);for(let i=0;i<rate*beat*.7&&start+i<arr.length;i++){const t=i/rate;arr[start+i]+=.17*Math.sin(2*Math.PI*f*t)*Math.exp(-t*7);}});return b;
+// Original 8-bar stage-pop loop. All audio generated locally, no remote fetch.
+function makeStarBgm(c){
+  const rate=22050,beat=60/124,bars=8,len=Math.round(beat*4*bars*rate);
+  const b=c.createBuffer(1,len,rate),out=b.getChannelData(0);
+  const chords=[[60,64,67,71],[55,59,62,67],[57,60,64,67],[53,57,60,64],[60,64,67,71],[55,59,62,67],[53,57,60,64],[55,59,62,65]];
+  const lead=[[76,79,84,79,76,79,81,79],[74,79,83,79,74,76,79,76],[72,76,81,76,72,76,79,76],[72,77,81,77,74,77,79,77],[76,79,84,86,84,79,76,79],[74,79,83,86,83,79,74,79],[77,81,84,81,77,76,74,72],[74,77,79,83,79,77,74,71]];
+  function add(n,when,dur,amp,kind){
+    const f=440*2**((n-69)/12),offset=Math.round(when*rate),N=Math.round(dur*rate);
+    for(let i=0;i<N;i++){const t=i/rate,p=2*Math.PI*f*t;
+      const attack=Math.min(1,t/.012),release=Math.max(0,Math.min(1,(dur-t)/.045));
+      let wave,env;
+      if(kind==='bell'){wave=(Math.sin(p)+.30*Math.sin(p*2)+.12*Math.sin(p*3.01));env=Math.exp(-t*7);}
+      else if(kind==='bass'){wave=.8*Math.sin(p)+.20*Math.sin(p*2);env=Math.exp(-t*3);}
+      else{wave=.75*Math.sin(p)+.13*Math.sin(p*2)+.09*Math.sin(p*.997);env=.75+.25*Math.exp(-t*3);}
+      out[(offset+i)%len]+=amp*wave*attack*release*env;
+    }
+  }
+  let seed=1234567;function noise(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296*2-1;}
+  function drum(when,kind){const offset=Math.round(when*rate),dur=kind==='kick'?.18:kind==='snare'?.13:.045;
+    for(let i=0;i<dur*rate;i++){const t=i/rate;let v=0;
+      if(kind==='kick')v=.12*Math.sin(2*Math.PI*(48*t+34*(1-Math.exp(-t*35))/35))*Math.exp(-t*23);
+      else if(kind==='snare')v=.038*noise()*Math.exp(-t*31)+.025*Math.sin(2*Math.PI*175*t)*Math.exp(-t*35);
+      else v=.025*noise()*Math.exp(-t*70);
+      out[(offset+i)%len]+=v*Math.min(1,t/.002);
+    }
+  }
+  for(let bar=0;bar<bars;bar++){
+    const start=bar*beat*4,notes=chords[bar];
+    notes.forEach(n=>add(n,start,beat*3.96,.043,'pad'));
+    for(let k=0;k<8;k++){
+      const t=start+k*beat/2;
+      add(lead[bar][k],t,beat*.43,.095,'bell');
+      add(notes[k%4]+12,t+beat*.12,beat*.31,.025,'bell');
+      drum(t,'hat');
+      if(k%2===0){add(notes[0]-24,t,beat*.83,.11,'bass');drum(t,k===2||k===6?'snare':'kick');}
+    }
+  }
+  let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));if(peak>0){const scale=.82/peak;for(let i=0;i<len;i++)out[i]*=scale;}
+  return b;
 }
 function loadBgm(){
   if(bgmBuffer)return Promise.resolve(bgmBuffer);
-  if(!bgmLoading)bgmLoading=(async()=>{
-    try{const r=await fetch(BGM_URL,{mode:'cors'});if(!r.ok)throw Error('HTTP '+r.status);bgmBuffer=await context().decodeAudioData(await r.arrayBuffer());bgmKind='gb-d08';}
-    catch(e){console.warn('NES-Action-D04の読み込み失敗',e);bgmBuffer=fallbackBgm(context());bgmKind='fallback';}
-    return bgmBuffer;
-  })().catch(e=>{bgmLoading=null;throw e;});
+  if(!bgmLoading)bgmLoading=Promise.resolve().then(()=>{bgmBuffer=makeStarBgm(context());bgmKind='star-original';return bgmBuffer;}).catch(e=>{bgmLoading=null;throw e;});
   return bgmLoading;
 }
 function startBgm(){
@@ -218,7 +247,7 @@ function startBgm(){
     const pos=bgmPos%b.duration;bgmStarted=c.currentTime-pos;bgmSource=s;
     s.onended=()=>{if(bgmSource===s)bgmSource=null;try{s.disconnect();}catch(_){}};
     bgmGain.gain.setValueAtTime(bgmVol(),c.currentTime);s.start(0,pos);
-    setBgmStatus(bgmKind==='gb-d08'?'GB-Action-D08 再生中（音量調整可能）':'外部BGMが取得できず仮BGMを再生中');
+    setBgmStatus('STAR STAGE 再生中（音量調整可能）');
   }).catch(e=>{if(req===bgmReq){console.warn(e);setBgmStatus('BGM再生エラー');}});
 }
 function pauseBgm(){++bgmReq;if(bgmSource&&ctx){bgmPos=Math.max(0,ctx.currentTime-bgmStarted);const s=bgmSource;bgmSource=null;try{s.stop();s.disconnect();}catch(_){}}}
@@ -260,18 +289,20 @@ async function playCue(token){
   }catch(e){console.warn('録音せーの再生エラー',e);return false;}
 }
 
-/* ===== キラリン（OtoLogicを最大0.5秒再生） ===== */
-let jingle=null,jingleTask=null;
+/* ===== 正解：ジュエルチャイム（ローカル生成） ===== */
+let jingleTask=null;
 function startJingle(onDone){
-  if(!jingle){jingle=new Audio(JINGLE_URL);jingle.preload='auto';}
-  const audio=jingle;let ended=false,fallbackUsed=false,alarm=0;
-  const done=()=>{if(ended)return;ended=true;clearTimeout(alarm);audio.pause();audio.onended=null;audio.onplaying=null;audio.onerror=null;onDone();};
-  const fallback=()=>{if(ended||fallbackUsed)return;fallbackUsed=true;try{const c=context(),start=c.currentTime+.01;[1046,1318,1568,2093].forEach((f,i)=>{const t=start+i*.055,o=c.createOscillator(),g=c.createGain();o.frequency.value=f;o.type='sine';g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.11,t+.01);g.gain.exponentialRampToValueAtTime(.001,t+.22);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+.23);});}catch(_){}alarm=setTimeout(done,500);};
-  try{audio.pause();audio.currentTime=0;audio.onended=done;audio.onerror=fallback;
-    audio.onplaying=()=>{if(fallbackUsed)return;clearTimeout(alarm);alarm=setTimeout(done,500);};
-    const p=audio.play();p?.catch?.(fallback);alarm=setTimeout(fallback,1800);
-  }catch(_){fallback();}
-  jingleTask=()=>{ended=true;clearTimeout(alarm);audio.pause();audio.onended=null;audio.onplaying=null;audio.onerror=null;};
+  stopJingle();let ended=false,alarm=0;const nodes=[];
+  const finish=()=>{if(ended)return;ended=true;clearTimeout(alarm);if(jingleTask===cancel)jingleTask=null;onDone();};
+  const cancel=()=>{ended=true;clearTimeout(alarm);for(const [o,g] of nodes){try{o.stop();o.disconnect();g.disconnect();}catch(_){}}};
+  jingleTask=cancel;
+  try{const c=context();c.resume()?.catch?.(()=>{});const start=c.currentTime+.012;
+    [84,88,91,96].forEach((n,i)=>{const t=start+i*.065,f=440*2**((n-69)/12);
+      [1,2.01].forEach((mul,j)=>{const o=c.createOscillator(),g=c.createGain(),duration=.24;nodes.push([o,g]);
+        o.type='sine';o.frequency.value=f*mul;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(j?.025:.14,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);o.connect(g);g.connect(c.destination);o.onended=()=>{try{o.disconnect();g.disconnect();}catch(_){}};o.start(t);o.stop(t+duration+.01);});
+    });
+  }catch(e){console.warn('正解音再生失敗',e);}
+  alarm=setTimeout(finish,460);
 }
 function stopJingle(){if(typeof jingleTask==='function')jingleTask();jingleTask=null;}
 
@@ -674,7 +705,7 @@ function buildSettings(){
   if(!$('bgm-status')){const p=document.createElement('p');p.id='bgm-status';p.className='help';block.append(p);}
   const old=$('otologic-credit');if(old)old.style.display='none';
   document.querySelectorAll('#page-edit .help').forEach(el=>{if(el.textContent.includes('読み上げが動かない時は「つぎへ」'))el.textContent='読み上げが動かなくても○×で進めます。';});
-  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='BGM：NES-Action-D04 / OtoLogic｜正解音：OtoLogic（CC BY 4.0）';block.append(p);}
+  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='BGM：STAR STAGE（オリジナル）｜正解音：JEWEL CHIME（オリジナル）';block.append(p);}
 }
 function bind(){
   $('btn-start').onclick=()=>startGame();$('btn-start-level').onclick=()=>startGame();
@@ -747,10 +778,6 @@ function bind(){
   const warmAudio=new Audio(cueUrl);
   warmAudio.preload='auto';
   try{warmAudio.load();}catch(_){}
-  const oldBgmStatus=setBgmStatus;
-  setBgmStatus=function(message){
-    oldBgmStatus(String(message).replaceAll('NES-Action-D04','GB-Action-D08'));
-  };
   const originalStopCue=stopCue;
   let liveCue=null;
   function duckCue(on){
@@ -842,101 +869,11 @@ createOverlay();
 buildSettings();
 // 音源変更に合わせ、設定画面のクレジットも修正。
 if($('bgm-danmaku-credit')){
-  $('bgm-danmaku-credit').textContent='BGM：GB-Action-D08 / OtoLogic｜正解音：OtoLogic（CC BY 4.0）';
+  $('bgm-danmaku-credit').textContent='BGM：STAR STAGE（オリジナル）｜正解音：JEWEL CHIME（オリジナル）';
 }
 bind();
 showPage('home',{force:true});
   
-/* ===== v4.9 GB-Action-D08 再生修正 ===== */
-{
-  // 公式MP3を直接再生（CORSのfetchを使わない）
-  const music = new Audio(BGM_URL);
-  music.loop = true;
-  music.preload = 'auto';
-
-  let quietForCue = false;
-
-  const normalVolume = () =>
-    Math.sqrt(Math.max(0, Math.min(.25, bgmVol())));
-
-  const applyVolume = () => {
-    music.volume = Math.max(
-      0,
-      Math.min(1, normalVolume() * (quietForCue ? .10 : 1))
-    );
-  };
-
-  music.addEventListener('playing', () => {
-    setBgmStatus('GB-Action-D08 再生中');
-  });
-
-  music.addEventListener('error', () => {
-    setBgmStatus('GB-Action-D08 を読み込めませんでした');
-  });
-
-  const oldPauseBgm = pauseBgm;
-
-  pauseBgm = function () {
-    oldPauseBgm();
-    music.pause();
-  };
-
-  stopBgm = function () {
-    pauseBgm();
-    try {
-      music.currentTime = 0;
-    } catch (_) {}
-    previewing = false;
-    setBgmStatus('BGMを試聴できます');
-  };
-
-  startBgm = function () {
-    if (!(page === 'quiz' ||
-      (page === 'settings' && previewing))) return;
-
-    applyVolume();
-
-    const p = music.play();
-
-    if (p?.catch) {
-      p.catch(err => {
-        console.warn('GB-Action-D08の再生に失敗', err);
-        setBgmStatus('BGMの再生に失敗しました');
-      });
-    }
-  };
-
-  const oldSetBgmVol = setBgmVol;
-
-  setBgmVol = function (n) {
-    oldSetBgmVol(n);
-    applyVolume();
-  };
-
-  // 「せーのっ！」の間だけBGMを小さくする
-  const oldPlayCue = playCue;
-
-  playCue = function (token) {
-    quietForCue = true;
-    applyVolume();
-
-    let result;
-
-    try {
-      result = oldPlayCue(token);
-    } catch (err) {
-      quietForCue = false;
-      applyVolume();
-      throw err;
-    }
-
-    return Promise.resolve(result).finally(() => {
-      quietForCue = false;
-      applyVolume();
-    });
-  };
-}
-
 /* ===== v4.10：読み上げ後は自動で次へ ===== */
 firstYes = function(){
   if(!run||run.phase!=='question'||page!=='quiz')return;

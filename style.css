@@ -1064,26 +1064,6 @@ body.is-game .game-scene {
   min-height: 100dvh;
 }
 
-/* v2.8：iPhoneのBGM大音量問題を修正 */
-
-// 音量調整できない旧方式への切り替えを禁止
-startFallbackBgm = function(token) {
-  if (token !== bgmToken || page !== 'quiz') {
-    return;
-  }
-
-  if (bgmFallback) {
-    bgmFallback.pause();
-    bgmFallback = null;
-  }
-
-  bgmMethod = 'disabled';
-
-  bgmStatus =
-    '音源の取得が制限されているため、BGMを停止しました。';
-
-  console.warn(bgmStatus);
-};
 /* ===== マイク表示（レイアウトを動かさない） ===== */
 
 body.is-game #answer-mic {
@@ -1148,3 +1128,39 @@ body.is-game .letter.sentence.extra-long{font-size:clamp(21px,5.7vw,30px);}
 body.is-game .answer-reveal{font-size:clamp(16px,4.3vw,22px);line-height:1.4;overflow-wrap:anywhere;max-width:100%;}
 .clear-hero{height:145px;max-width:110px;object-fit:contain;border-radius:9px;top:-13%;filter:drop-shadow(0 5px 10px #3b174b70);}
 @media (max-height:650px){body.is-home .mission-card{padding:8px 12px;}body.is-home .start-btn{height:42px;min-height:42px;}body.is-game .letter-card{height:clamp(210px,48dvh,310px);min-height:210px;}body.is-game .game-scene{padding-top:53px;}}
+
+/* STAR STAGE — navy velvet, warm gold, rose jewels */
+:root{--bg:#0c1b40;--ink:#26304f;--text:#28304d;--muted:#6e6480;--accent:#bb216a;--accent-deep:#78164e;--accent-soft:#f5d1e7;--border:#b68a42;--card-bg:#fffaf2;--gold:#e8c175;--gold-light:#fff1bc;}
+body.is-levels,body.is-records,body.is-settings,body.is-mistakes,body.is-sync{background:radial-gradient(ellipse at 50% 0,#354679 0,#16294f 38%,#0c1936 100%);min-height:100dvh;}
+.star-logo-text{color:#fff0c8;text-shadow:0 2px 0 #986132,0 0 14px #eaa1cc;font-weight:900;letter-spacing:.04em;}
+body.is-home .mission-card{background:linear-gradient(135deg,#1b3157f5,#30224cf5);border:2px solid #e8c175;border-radius:16px;box-shadow:0 0 0 2px #0d1b3f,0 0 0 3px #9d7036,0 8px 22px #0a102a99;color:#fff5db;}
+body.is-home .card-header{color:#ffe4ac;}
+body.is-home .card-lv,body.is-home .lv-label,body.is-home .lv-num,body.is-home .card-next,body.is-home .card-count{color:#fff3d5;text-shadow:0 1px 2px #111a37;}
+body.is-home .card-next{background:transparent;border:0;}
+.start-btn,.clear-start-btn,.primary-btn{background:linear-gradient(180deg,#f485bd 0%,#cf397f 45%,#9f1859 100%);border:2px solid #f9db9c;color:#fff9ec;box-shadow:inset 0 1px 0 #ffe3ef,0 3px 0 #84602c,0 6px 12px #1c0b3850;text-shadow:0 1px 2px #78164e;border-radius:14px;}
+.start-btn .start-icon{color:#ffe4a1;text-shadow:0 1px 1px #9f6627;}
+.start-btn:active,.clear-start-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #84602c;}
+body.is-game .letter-card{position:relative;background:linear-gradient(140deg,#fffdf6,#fff9f5 52%,#fbf0f9);border:3px solid #d6ac62;border-radius:18px;box-shadow:inset 0 0 0 4px #fff7dc,inset 0 0 0 5px #e3c383,0 0 0 1px #805d2f,0 7px 0 #84602c,0 12px 28px #0a153d99;}
+body.is-game .letter-card::before,body.is-game .letter-card::after{content:"◆";position:absolute;left:50%;transform:translateX(-50%);color:#c68f43;font-size:16px;line-height:1;pointer-events:none;text-shadow:0 0 5px #e7b5d9;}
+body.is-game .letter-card::before{top:8px;}body.is-game .letter-card::after{bottom:8px;}
+body.is-game .letter.sentence{color:#252445;}
+.judge-btn{border:2px solid #f1cf89;border-radius:16px;box-shadow:inset 0 1px 0 #fff8ed,0 4px 0 #8d6636,0 7px 14px #06102b66;min-height:88px;}
+.judge-yes{background:linear-gradient(180deg,#f486ba,#c22b75 55%,#9d1e5d);color:#fff6ed;text-shadow:0 1px 2px #78164e;}
+.judge-no{background:linear-gradient(180deg,#586d9f,#304878 55%,#1b2e56);color:#fff3d5;text-shadow:0 1px 2px #142348;}
+.judge-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #8d6636;}
+.manual-next{background:linear-gradient(#556a9a,#243c6b);border:2px solid #e6c17b;color:#fff7df;}
+.overlay-inner{background:linear-gradient(140deg,#283b65,#17254d);border:1px solid #e5c17e;border-radius:14px;box-shadow:0 10px 30px #08132a99;}
+.overlay-item{color:#fff2d4;}
+.overlay-item+.overlay-item{border-color:#d3ad624a;}
+.hamburger-btn,body.is-home .hamburger-btn,body.is-game .hamburger-btn{background:#152748e8;border:1px solid #e5c17e;border-radius:9px;width:40px;height:38px;padding:9px 8px;}
+.hamburger-btn span{background:#fff0c5;}
+#calc-main>.card{background:#fffaf5;border:2px solid #c9a15c;box-shadow:0 7px 24px #080e2866;}
+.page-title{color:#26304f;text-shadow:none;letter-spacing:.06em;}
+.btn:not(.primary-btn){background:#fffcf5;border-color:#b88f4e;color:#26304f;}
+.clear-overlay{background:#07122bd9;}
+.clear-card{background:linear-gradient(145deg,#1e335b,#37244c);border:2px solid #f4d79b;box-shadow:0 0 0 3px #987240,0 16px 32px #070d28aa;color:#fff3d5;}
+.clear-hero{border:2px solid #e5c17e;box-shadow:0 4px 18px #ffb6e466;}
+#clear-stars{color:#ffe3a0;text-shadow:0 2px 0 #a97930,0 0 14px #f0b8d888;letter-spacing:0;}
+.clear-title,.clear-time,.result-detail,.result-home{color:#fff0ce;text-shadow:0 1px 2px #141b39;}
+.pause-panel{background:#fffaf2;border:2px solid #d6ac62;}
+button:focus-visible,[role=button]:focus-visible{outline:3px solid #ffd5e8;outline-offset:3px;}
