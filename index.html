@@ -5,7 +5,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>スラスラスター</title>
-  <link rel="stylesheet" href="style.css?v=star-stage2" />
+  <link rel="stylesheet" href="style.css?v=star-live3" />
 </head>
 <body>
   <header class="top-ui">
@@ -169,6 +169,23 @@
         </div>
 
         <div class="settings-block">
+          <h3>ライブ音源</h3>
+          <p class="help">音声ファイルはこの端末に保存します。Google同期の対象外です。ZIPは解凍して、音声ファイルを選んでください。</p>
+          <label for="star-audio-bgm">BGM：蒼風の一閃（ループ処理版 WAV）</label>
+          <input id="star-audio-bgm" type="file" accept="audio/*,.wav,.mp3,.ogg">
+          <p id="star-audio-bgm-status" class="help">確認中…</p>
+          <p class="help"><a href="https://booth.pm/ja/items/8403743" target="_blank" rel="noopener noreferrer">Prismatic Tone 公式配布ページ</a></p>
+          <label for="star-audio-slash">正解：刀で斬る2（重い一撃）</label>
+          <input id="star-audio-slash" type="file" accept="audio/*,.mp3,.wav">
+          <p id="star-audio-slash-status" class="help">確認中…</p>
+          <p class="help"><a href="https://soundeffect-lab.info/sound/battle/" target="_blank" rel="noopener noreferrer">効果音ラボ 戦闘[1]</a></p>
+          <label for="star-audio-cheer">CLEAR：歓声 群衆01-6（高・短）</label>
+          <input id="star-audio-cheer" type="file" accept="audio/*,.mp3,.wav">
+          <p id="star-audio-cheer-status" class="help">確認中…</p>
+          <p class="help"><a href="https://otologic.jp/free/se/applause-cheer01.html" target="_blank" rel="noopener noreferrer">OtoLogic 公式配布ページ</a>（<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener noreferrer">CC BY 4.0</a>）。公式音源が再生できない場合は登録してください。</p>
+        </div>
+
+        <div class="settings-block">
           <h3>星評価・ゆっくり文字</h3>
           <p class="help">★3は全問正解が必要です。平均タイムの基準はレベルごとに設定します。</p>
 
@@ -205,7 +222,7 @@
     </main>
   </div>
 
-  <div class="clear-overlay" id="clearOverlay" role="dialog" aria-modal="true" aria-label="ゲーム結果">
+  <div class="clear-overlay" id="clearOverlay" role="dialog" aria-modal="true" tabindex="0" aria-label="CLEAR。タップして次へ">
     <div class="clear-card">
       <img src="star-card.webp" alt="スラスラスター" class="clear-hero">
       <div class="clear-stars" id="clear-stars">★ ★ ★</div>
@@ -226,6 +243,6 @@
     </div>
   </div>
 
-  <script src="script.js?v=star-stage2"></script>
+  <script src="script.js?v=star-live3"></script>
 </body>
 </html>
