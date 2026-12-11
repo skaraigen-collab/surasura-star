@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>スラスラスター</title>
+  <link rel="stylesheet" href="style.css?v=star1" />
+</head>
+<body>
+  <header class="top-ui">
+    <div class="logo-wrap"><span class="header-logo star-logo-text">スラスラスター</span></div>
+
+    <button class="hamburger-btn" aria-label="メニュー">
+      <span></span><span></span><span></span>
+    </button>
+  </header>
+
+  <nav id="nav-menu" class="overlay-menu" aria-hidden="true">
+    <div class="overlay-inner">
+      <button class="overlay-item" data-target="#home">Home</button>
+      <button class="overlay-item" data-target="#logs">Records</button>
+      <button class="overlay-item" data-target="#wrong">Mistakes</button>
+      <button class="overlay-item" data-target="#edit">Settings</button>
+      <button class="overlay-item" data-target="#sync">ログイン・同期</button>
+    </div>
+  </nav>
+
+  <div id="home-shell" class="app-shell">
+    <main class="main-area">
+      <div class="hero-card-row">
+
+        <section class="mission-card">
+          <div class="card-header" id="home-select-level" role="button" tabindex="0" aria-label="レベルをえらぶ">
+            <div class="card-lv">
+              <span class="lv-label">Lv.</span>
+              <span class="lv-num" id="home-lv">1</span>
+            </div>
+            <div class="card-next" id="home-next">えらぶ</div>
+          </div>
+
+          <div class="card-count" id="home-count">ふたつのことば①</div>
+
+          <button class="start-btn" id="btn-start">
+            <span class="start-icon">★</span>
+            <span class="start-text">START</span>
+          </button>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <div id="calc-shell" class="hidden">
+    <main id="calc-main">
+      <section id="page-levels" class="card hidden">
+        <h2 class="page-title">LEVELS</h2>
+        <p class="help">あそびたいレベルをえらんでね</p>
+        <div id="level-grid" class="level-grid"></div>
+        <div class="start-wrap">
+          <button id="btn-start-level" class="start-btn start-btn-sub">
+            <span class="start-icon">★</span>
+            <span class="start-text">START</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="page-quiz" class="game-scene hidden" aria-live="off">
+        <div class="game-info">
+          <span id="remaining">のこり 7もん</span>
+          <span id="game-level">Lv.1</span>
+        </div>
+
+        <div class="game-inner">
+          <div class="letter-card" id="letter-card">
+            <div class="letter" id="letter">あかい　バス</div>
+            <div id="answer-reveal" class="answer-reveal" aria-live="polite"></div>
+          </div>
+
+          <div class="game-buttons" id="game-buttons">
+            <button type="button" class="judge-btn judge-no" id="btn-no" aria-label="ばつ、よめなかった">×</button>
+            <button type="button" class="judge-btn judge-yes" id="btn-yes" aria-label="まる、よめた">○</button>
+          </div>
+
+          <button class="manual-next hidden" id="btn-next" type="button">つぎへ ▶</button>
+          <div class="speaking-message" id="speaking-message" aria-live="polite"></div>
+          <div class="live-clock hidden" id="live-clock">0.00秒</div>
+        </div>
+
+        <div class="game-foot"></div>
+      </section>
+
+      <section id="page-finish" class="card hidden" aria-hidden="true"></section>
+
+      <section id="page-logs" class="card hidden">
+        <h2 class="page-title">RECORDS</h2>
+        <div id="summary-records"></div>
+        <div id="records-list"></div>
+        <div class="row tool-row">
+          <button id="export-json" class="btn">記録を保存</button>
+          <button id="import-json" class="btn">記録を読み込む</button>
+          <input type="file" accept=".json,application/json" id="import-file" hidden>
+        </div>
+      </section>
+
+      <section id="page-wrong" class="card hidden">
+        <h2 class="page-title">MISTAKES</h2>
+        <div id="mistakes-list"></div>
+        <div class="start-wrap">
+          <button id="start-review" class="start-btn start-btn-sub">
+            <span class="start-icon">★</span>
+            <span class="start-text">ふくしゅう START</span>
+          </button>
+        </div>
+      </section>
+
+      <section id="page-edit" class="card hidden">
+        <h2 class="page-title">SETTINGS</h2>
+
+        <div class="settings-block">
+          <label for="edit-level">レベル</label>
+          <select id="edit-level"></select>
+
+          <label for="edit-name">レベル名</label>
+          <input id="edit-name" type="text" maxlength="40">
+
+          <label for="edit-cat">カテゴリー</label>
+          <select id="edit-cat">
+            <option value="mixed">ひらがな・カタカナ混合</option>
+          </select>
+
+          <label for="edit-count">出題数</label>
+          <input id="edit-count" type="number" min="1" max="100" value="7">
+
+          <label for="edit-questions">出題カード（1行につき「表示文字,読み」）</label>
+          <textarea id="edit-questions" rows="9" spellcheck="false" placeholder="あかい バス,あかい バス&#10;パンを たべる,パンを たべる"></textarea>
+
+          <p class="help">表示する文章と読み方を指定できます。ゲーム中は読み仮名は見せません。</p>
+
+          <label for="edit-order">出題順</label>
+          <select id="edit-order">
+            <option value="random">ランダム</option>
+            <option value="fixed">上から順番</option>
+          </select>
+
+          <button class="btn primary-btn" id="save-level">このレベルを保存</button>
+          <button class="btn" id="reset-level">このレベルを初期化</button>
+
+          <div class="row tool-row">
+            <button id="add-level" class="btn">＋ レベルを追加</button>
+            <button id="delete-level" class="btn danger-btn">レベル削除</button>
+          </div>
+        </div>
+
+        <div class="settings-block">
+          <h3>音声・タイマー</h3>
+
+          <label class="checkline"><input id="voice-enabled" type="checkbox" checked> 正解の読み上げ</label>
+          <label class="checkline"><input id="result-voice" type="checkbox" checked> 結果の読み上げ</label>
+          <label class="checkline"><input id="show-timer" type="checkbox"> ゲーム中にタイマーを表示</label>
+
+          <label for="voice-rate">音声の速さ</label>
+          <input type="range" id="voice-rate" min="0.7" max="1.3" value="0.95" step="0.05">
+          <span id="rate-label">0.95倍</span>
+
+          <label for="voice-select">日本語の声</label>
+          <select id="voice-select"><option value="">端末の標準</option></select>
+
+          <p class="help">読み上げが動かない時は「つぎへ」で進めます。</p>
+        </div>
+
+        <div class="settings-block">
+          <h3>星評価・ゆっくり文字</h3>
+          <p class="help">★3は全問正解が必要です。平均タイムの基準はレベルごとに設定します。</p>
+
+          <div class="thresholds">
+            <label>★3 上限（秒）<input type="number" id="star3" step="0.1" min="0.1" value="2.5"></label>
+            <label>★2 上限（秒）<input type="number" id="star2" step="0.1" min="0.1" value="4"></label>
+            <label>★1 上限（秒）<input type="number" id="star1" step="0.1" min="0.1" value="6"></label>
+          </div>
+
+          <button class="btn primary-btn" id="save-thresholds">評価基準を保存</button>
+
+          <label for="slow-sec">ゆっくり判定の目安（直近3回の中央値・秒）</label>
+          <input type="number" id="slow-sec" min="0.1" step="0.1" value="3.5">
+        </div>
+
+        <div class="settings-block">
+          <h3>データ管理</h3>
+          <button class="btn danger-btn" id="clear-records">すべての記録を削除</button>
+          <p class="help">スラスラアイドルなど他のアプリの記録には影響しません。</p>
+        </div>
+      </section>
+      <section id="page-sync" class="card hidden">
+        <h2 class="page-title">ログイン・同期</h2>
+        <p id="sync-account"></p><p id="sync-status" role="status" aria-live="polite">接続確認中…</p>
+        <div class="sync-actions">
+          <button class="btn primary-btn" id="sync-login">Googleでログイン</button>
+          <button class="btn" id="sync-retry" hidden>今すぐ同期</button>
+          <button class="btn" id="sync-recover" hidden>クラウドの記録を読み込む</button>
+          <button class="btn" id="sync-backup">記録をバックアップ</button>
+          <button class="btn" id="sync-logout" hidden>ログアウト</button>
+        </div>
+        <p class="help">同期済みを確認してから端末を切り替えてください。</p>
+      </section>
+    </main>
+  </div>
+
+  <div class="clear-overlay" id="clearOverlay" role="dialog" aria-modal="true" aria-label="ゲーム結果">
+    <div class="clear-card">
+      <img src="star-card.webp" alt="スラスラスター" class="clear-hero">
+      <div class="clear-stars" id="clear-stars">★ ★ ★</div>
+      <div class="clear-title">CLEAR!</div>
+      <div class="clear-time" id="clearTime">00秒00</div>
+      <div class="result-detail" id="result-detail"></div>
+      <button class="clear-start-btn" id="restartBtn">もういっかい！</button>
+      <button class="result-home" id="result-home">HOME</button>
+    </div>
+  </div>
+
+  <div class="pause-cover hidden" id="pause-cover">
+    <div class="pause-panel">
+      <h2>いちじていし</h2>
+      <p>つづきから あそべるよ</p>
+      <button class="start-btn" id="resume-btn">つづける ▶</button>
+      <button class="btn" id="quit-btn">HOMEへ</button>
+    </div>
+  </div>
+
+  <script src="script.js?v=star1"></script>
+</body>
+</html>
