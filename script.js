@@ -233,70 +233,30 @@ function makeStarBgm(c){
   let peak=0;for(const v of out)peak=Math.max(peak,Math.abs(v));if(peak>0){const scale=.82/peak;for(let i=0;i<len;i++)out[i]*=scale;}
   return b;
 }
-/* Selected music and effects. Local files never leave this browser. */
+/* Game soundtrack and effects, automatically loaded. */
 const STAR_AUDIO={
- bgm:{name:'蒼風の一閃'},
+ bgm:{name:'蒼風の一閃',path:'audio/star-stage-bgm.m4a'},
  slash:{name:'刀で斬る2',path:'audio/katana-2.mp3'},
- cheer:{name:'歓声 群衆01-6（高・短）',path:'audio/cheer-crowd01-6.mp3',url:'https://otologic.jp/sounds/se/pre2/Cheer-Crowd01-6%28High-Short%29.mp3'}
+ cheer:{name:'歓声 群衆01-6（高・短）',url:'https://otologic.jp/sounds/se/pre2/Cheer-Crowd01-6%28High-Short%29.mp3'}
 };
-let audioStorePromise=null;
 const starBuffers={},starPending={};
-function starStore(){
- if(!audioStorePromise)audioStorePromise=new Promise((resolve,reject)=>{
-  if(!window.indexedDB){reject(Error('端末保存非対応'));return;}
-  const q=indexedDB.open('surasura-star-audio-v1',1);
-  q.onupgradeneeded=()=>{if(!q.result.objectStoreNames.contains('sounds'))q.result.createObjectStore('sounds');};
-  q.onsuccess=()=>resolve(q.result);q.onerror=()=>reject(q.error);
- }).catch(e=>{audioStorePromise=null;throw e;});
- return audioStorePromise;
-}
-async function readAudioFile(k){
- const db=await starStore();
- return new Promise((resolve,reject)=>{const q=db.transaction('sounds','readonly').objectStore('sounds').get(k);q.onsuccess=()=>resolve(q.result||null);q.onerror=()=>reject(q.error);});
-}
-async function writeAudioFile(k,file){
- const db=await starStore();
- return new Promise((resolve,reject)=>{const tx=db.transaction('sounds','readwrite');tx.objectStore('sounds').put(file,k);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);tx.onabort=()=>reject(tx.error||Error('保存中断'));});
-}
-function audioStatus(k,msg){const el=$('star-audio-'+k+'-status');if(el)el.textContent=msg;}
 function loadStarSound(k){
  if(starBuffers[k])return Promise.resolve(starBuffers[k]);
  if(starPending[k])return starPending[k];
  const spec=STAR_AUDIO[k];
  const p=(async()=>{
-  let file=null;try{file=await readAudioFile(k);}catch(_){}
-  let bytes;
-  if(file)bytes=await file.arrayBuffer();
-  else{
-   for(const url of [spec.path,spec.url].filter(Boolean)){
-    try{const res=await fetch(url,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(3000):undefined});if(res.ok){bytes=await res.arrayBuffer();break;}}catch(_){}
-   }
-  }
-  if(!bytes)return null;
-  const b=await context().decodeAudioData(bytes);
-  starBuffers[k]=b;audioStatus(k,file?'登録済み：'+file.name:'読み込み済み');return b;
- })().catch(e=>{console.warn('音源読み込み失敗',k,e);return null;}).finally(()=>{delete starPending[k];});
- starPending[k]=p;return p;
-}
-function setupStarAudio(){
- for(const k of Object.keys(STAR_AUDIO)){
-  const el=$('star-audio-'+k);if(!el)continue;
-  readAudioFile(k).then(f=>{if(!starBuffers[k])audioStatus(k,f?'登録済み：'+f.name:k==='cheer'?'公式配信音源（未確認）':'未登録・仮音源');}).catch(()=>audioStatus(k,'端末保存を確認できません'));
-  el.onchange=async()=>{
-   const file=el.files?.[0];if(!file)return;
-   el.disabled=true;audioStatus(k,'読み込み中…');
+  for(const url of [spec.path,spec.url].filter(Boolean)){
    try{
-    if(file.size>80*1024*1024)throw Error('80MB以下の音声ファイルを選択してください');
-    unlockAudio();const b=await context().decodeAudioData(await file.arrayBuffer());
-    if(!b.duration||!Number.isFinite(b.duration)||(k!=='bgm'&&b.duration>30))throw Error('音声の形式または長さを確認してください');
-    if(starPending[k])await starPending[k];
-    await writeAudioFile(k,file);starBuffers[k]=b;
-    if(k==='bgm'){stopBgm();bgmBuffer=null;bgmLoading=null;}
-    audioStatus(k,'登録済み：'+file.name);
-   }catch(e){audioStatus(k,'登録失敗：'+(e.message||'音声ファイルを確認してください'));}
-   finally{el.disabled=false;el.value='';}
-  };
- }
+    const res=await fetch(url,{signal:typeof AbortSignal!=='undefined'&&AbortSignal.timeout?AbortSignal.timeout(k==='bgm'?20000:5000):undefined});
+    if(!res.ok)continue;
+    const b=await context().decodeAudioData(await res.arrayBuffer());
+    if(!b.duration)continue;
+    starBuffers[k]=b;return b;
+   }catch(e){console.warn('音源読み込み失敗',k,e);}
+  }
+  return null;
+ })().finally(()=>{delete starPending[k];});
+ starPending[k]=p;return p;
 }
 let cheerSource=null,cheerGain=null,cheerMedia=null;
 function stopCheer(){
@@ -312,7 +272,7 @@ function playClearCheer(){
  }catch(_){}}
  try{if(!cheerMedia)cheerMedia=new Audio(STAR_AUDIO.cheer.url);cheerMedia.volume=.65;cheerMedia.play()?.catch?.(()=>{});}catch(_){}
 }
-function primeStarAudio(){loadStarSound('slash');loadStarSound('cheer');if(!cheerMedia){try{cheerMedia=new Audio(STAR_AUDIO.cheer.url);cheerMedia.preload='auto';}catch(_){}}}
+function primeStarAudio(){loadStarSound('bgm');loadStarSound('slash');loadStarSound('cheer');if(!cheerMedia){try{cheerMedia=new Audio(STAR_AUDIO.cheer.url);cheerMedia.preload='auto';}catch(_){}}}
 function loadBgm(){
   if(bgmBuffer)return Promise.resolve(bgmBuffer);
   if(!bgmLoading)bgmLoading=loadStarSound('bgm').then(b=>{bgmBuffer=b||makeStarBgm(context());bgmKind=b?'soukaze':'star-original';return bgmBuffer;}).catch(e=>{bgmLoading=null;throw e;});
@@ -327,11 +287,11 @@ function startBgm(){
     const pos=bgmPos%b.duration;bgmStarted=c.currentTime-pos;bgmSource=s;
     s.onended=()=>{if(bgmSource===s)bgmSource=null;try{s.disconnect();}catch(_){}};
     bgmGain.gain.setValueAtTime(bgmVol(),c.currentTime);s.start(0,pos);
-    setBgmStatus(bgmKind==='soukaze'?'蒼風の一閃 再生中':'仮BGM 再生中（蒼風の一閃は未登録）');
+    setBgmStatus(bgmKind==='soukaze'?'蒼風の一閃 再生中':'仮BGM 再生中（音源の読み込み失敗）');
   }).catch(e=>{if(req===bgmReq){console.warn(e);setBgmStatus('BGM再生エラー');}});
 }
 function pauseBgm(){++bgmReq;if(bgmSource&&ctx){bgmPos=Math.max(0,ctx.currentTime-bgmStarted);const s=bgmSource;bgmSource=null;try{s.stop();s.disconnect();}catch(_){}}}
-function stopBgm(){pauseBgm();bgmPos=0;previewing=false;setBgmStatus('BGMを試聴できます');}
+function stopBgm(){pauseBgm();bgmPos=0;previewing=false;if(bgmKind==='star-original'){bgmBuffer=null;bgmLoading=null;}setBgmStatus('BGMを試聴できます');}
 function togglePreview(){if(page!=='settings')return;if(previewing)stopBgm();else{previewing=true;startBgm();}}
 
 /* ===== 録音済み「せーのっ！」: Base64→AudioBuffer、別音声として再生 ===== */
@@ -798,7 +758,7 @@ function buildSettings(){
   if(!$('bgm-status')){const p=document.createElement('p');p.id='bgm-status';p.className='help';block.append(p);}
   const old=$('otologic-credit');if(old)old.style.display='none';
   document.querySelectorAll('#page-edit .help').forEach(el=>{if(el.textContent.includes('読み上げが動かない時は「つぎへ」'))el.textContent='読み上げが動かなくても○×で進めます。';});
-  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。未登録時は仮音源。';block.append(p);}
+  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。正解音は素材取得まで仮音源。';block.append(p);}
 }
 function bind(){
   $('btn-start').onclick=()=>startGame();$('btn-start-level').onclick=()=>startGame();
@@ -962,10 +922,10 @@ function bind(){
 }
 createOverlay();
 buildSettings();
-setupStarAudio();
+
 // 音源変更に合わせ、設定画面のクレジットも修正。
 if($('bgm-danmaku-credit')){
-  $('bgm-danmaku-credit').textContent='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。未登録時は仮音源。';
+  $('bgm-danmaku-credit').textContent='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。正解音は素材取得まで仮音源。';
 }
 bind();
 showPage('home',{force:true});
