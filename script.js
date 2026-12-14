@@ -1,10 +1,10 @@
 
 /* スラスラスター v1.0／ひらがな・カタカナ混合音読
-   v4.1演出：問題→最初の○×→○ならマイク＋録音「せーのっ！」＋正解読み上げ→最後の○×
-   最初の×は旧仕様（正解音声→せーのっ！→正解音声、後で再出題）
+   v4.1演出：問題→最初の○×→○ならマイク＋録音「いくぞー！」＋正解読み上げ→最後の○×
+   最初の×は旧仕様（正解音声→いくぞー！→正解音声、後で再出題）
    最初の○までの時間が設定値を超え、最後が○ならその場でもう一度（1回のみ）。
    初期100問：混合二語文・三語文・短文。5セット/日、前回分の復習4語＋新出4語。
-   BGM・正解音：オリジナルシンセ音源 / 録音C7「せーのっ！」内蔵。
+   BGM・正解音：オリジナルシンセ音源 / 動画から抽出した録音「いくぞー！」内蔵。
 */
 (() => {
 'use strict';
@@ -15,17 +15,7 @@ const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const KEY = 'surasura_star_mixed_v1';
 const CATALOG = 'mixed_reading_v1_100';
 const MIC_URL = 'https://i.postimg.cc/mrtdvb58/a-clean-isolated-illustration-on-a-white-backgrou.png';
-const CUE_B64 = [
-  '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',
-].join('');
+const CUE_B64 = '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';
 
 /* ひらがな・カタカナ混合の音読用初期問題（仮カリキュラム） */
 const baseLevels=[{"id":"mix01","name":"ふたつのことば①","cat":"mixed","items":[{"id":"mix01_01","text":"あかい　バス","read":"あかい バス"},{"id":"mix01_02","text":"あおい　クレヨン","read":"あおい クレヨン"},{"id":"mix01_03","text":"しろい　シャツ","read":"しろい シャツ"},{"id":"mix01_04","text":"くろい　ランドセル","read":"くろい ランドセル"},{"id":"mix01_05","text":"きいろい　レモン","read":"きいろい レモン"},{"id":"mix01_06","text":"おおきな　ボール","read":"おおきな ボール"},{"id":"mix01_07","text":"ちいさな　コップ","read":"ちいさな コップ"},{"id":"mix01_08","text":"ながい　リボン","read":"ながい リボン"},{"id":"mix01_09","text":"まるい　クッキー","read":"まるい クッキー"},{"id":"mix01_10","text":"やわらかい　パン","read":"やわらかい パン"},{"id":"mix01_11","text":"あまい　ケーキ","read":"あまい ケーキ"},{"id":"mix01_12","text":"つめたい　アイス","read":"つめたい アイス"},{"id":"mix01_13","text":"あつい　スープ","read":"あつい スープ"},{"id":"mix01_14","text":"はやい　ロケット","read":"はやい ロケット"},{"id":"mix01_15","text":"かわいい　パンダ","read":"かわいい パンダ"},{"id":"mix01_16","text":"きれいな　ガラス","read":"きれいな ガラス"},{"id":"mix01_17","text":"みじかい　スカート","read":"みじかい スカート"},{"id":"mix01_18","text":"おもい　バッグ","read":"おもい バッグ"},{"id":"mix01_19","text":"おいしい　チーズ","read":"おいしい チーズ"},{"id":"mix01_20","text":"ふわふわの　タオル","read":"ふわふわの タオル"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix02","name":"ふたつのことば②","cat":"mixed","items":[{"id":"mix02_01","text":"パンを　たべる","read":"パンを たべる"},{"id":"mix02_02","text":"ジュースを　のむ","read":"ジュースを のむ"},{"id":"mix02_03","text":"ボールを　なげる","read":"ボールを なげる"},{"id":"mix02_04","text":"バスに　のる","read":"バスに のる"},{"id":"mix02_05","text":"テレビを　みる","read":"テレビを みる"},{"id":"mix02_06","text":"ピアノを　ひく","read":"ピアノを ひく"},{"id":"mix02_07","text":"ペンで　かく","read":"ペンで かく"},{"id":"mix02_08","text":"ドアを　あける","read":"ドアを あける"},{"id":"mix02_09","text":"ノートを　ひらく","read":"ノートを ひらく"},{"id":"mix02_10","text":"シャツを　きる","read":"シャツを きる"},{"id":"mix02_11","text":"ベルトを　しめる","read":"ベルトを しめる"},{"id":"mix02_12","text":"スープを　つくる","read":"スープを つくる"},{"id":"mix02_13","text":"プリンを　かう","read":"プリンを かう"},{"id":"mix02_14","text":"カメラで　とる","read":"カメラで とる"},{"id":"mix02_15","text":"ラジオを　きく","read":"ラジオを きく"},{"id":"mix02_16","text":"プールで　およぐ","read":"プールで およぐ"},{"id":"mix02_17","text":"ダンスを　おどる","read":"ダンスを おどる"},{"id":"mix02_18","text":"ゲームで　あそぶ","read":"ゲームで あそぶ"},{"id":"mix02_19","text":"マスクを　つける","read":"マスクを つける"},{"id":"mix02_20","text":"ゴミを　ひろう","read":"ゴミを ひろう"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix03","name":"みっつのことば①","cat":"mixed","items":[{"id":"mix03_01","text":"ママが　パンを　やく","read":"ママが パンを やく"},{"id":"mix03_02","text":"パパが　バスに　のる","read":"パパが バスに のる"},{"id":"mix03_03","text":"ぼくは　アイスを　たべる","read":"ぼくは アイスを たべる"},{"id":"mix03_04","text":"いぬが　ボールを　おう","read":"いぬが ボールを おう"},{"id":"mix03_05","text":"ねこが　ソファで　ねる","read":"ねこが ソファで ねる"},{"id":"mix03_06","text":"あかい　バスが　くる","read":"あかい バスが くる"},{"id":"mix03_07","text":"おおきな　トラックが　とおる","read":"おおきな トラックが とおる"},{"id":"mix03_08","text":"パンダが　ささを　たべる","read":"パンダが ささを たべる"},{"id":"mix03_09","text":"ちいさな　コップで　のむ","read":"ちいさな コップで のむ"},{"id":"mix03_10","text":"おいしい　スープを　つくる","read":"おいしい スープを つくる"},{"id":"mix03_11","text":"あまい　プリンを　たべる","read":"あまい プリンを たべる"},{"id":"mix03_12","text":"しろい　シャツを　きる","read":"しろい シャツを きる"},{"id":"mix03_13","text":"きいろい　ペンで　かく","read":"きいろい ペンで かく"},{"id":"mix03_14","text":"あおい　リボンを　むすぶ","read":"あおい リボンを むすぶ"},{"id":"mix03_15","text":"くつを　ロッカーに　いれる","read":"くつを ロッカーに いれる"},{"id":"mix03_16","text":"ゆびで　ボタンを　おす","read":"ゆびで ボタンを おす"},{"id":"mix03_17","text":"うみに　ヨットが　うかぶ","read":"うみに ヨットが うかぶ"},{"id":"mix03_18","text":"へやで　ピアノを　ひく","read":"へやで ピアノを ひく"},{"id":"mix03_19","text":"みんなで　ダンスを　する","read":"みんなで ダンスを する"},{"id":"mix03_20","text":"ともだちと　カードで　あそぶ","read":"ともだちと カードで あそぶ"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix04","name":"みっつのことば②","cat":"mixed","items":[{"id":"mix04_01","text":"ママと　スーパーへ　いく","read":"ママと スーパーへ いく"},{"id":"mix04_02","text":"パパと　プールへ　いく","read":"パパと プールへ いく"},{"id":"mix04_03","text":"バスで　こうえんへ　いく","read":"バスで こうえんへ いく"},{"id":"mix04_04","text":"ミルクと　パンを　だす","read":"ミルクと パンを だす"},{"id":"mix04_05","text":"バナナを　おさらに　のせる","read":"バナナを おさらに のせる"},{"id":"mix04_06","text":"タオルで　かおを　ふく","read":"タオルで かおを ふく"},{"id":"mix04_07","text":"クレヨンで　はなを　かく","read":"クレヨンで はなを かく"},{"id":"mix04_08","text":"ノートに　なまえを　かく","read":"ノートに なまえを かく"},{"id":"mix04_09","text":"カメラで　そらを　とる","read":"カメラで そらを とる"},{"id":"mix04_10","text":"ホテルで　よく　ねる","read":"ホテルで よく ねる"},{"id":"mix04_11","text":"テーブルに　おさらを　おく","read":"テーブルに おさらを おく"},{"id":"mix04_12","text":"レストランで　カレーを　たべる","read":"レストランで カレーを たべる"},{"id":"mix04_13","text":"ピンクの　はなを　かう","read":"ピンクの はなを かう"},{"id":"mix04_14","text":"トマトを　はんぶんに　きる","read":"トマトを はんぶんに きる"},{"id":"mix04_15","text":"ベッドで　ほんを　よむ","read":"ベッドで ほんを よむ"},{"id":"mix04_16","text":"ドアの　まえで　まつ","read":"ドアの まえで まつ"},{"id":"mix04_17","text":"ロケットが　そらへ　とぶ","read":"ロケットが そらへ とぶ"},{"id":"mix04_18","text":"シールを　ノートに　はる","read":"シールを ノートに はる"},{"id":"mix04_19","text":"スプーンで　スープを　のむ","read":"スプーンで スープを のむ"},{"id":"mix04_20","text":"ポストに　てがみを　いれる","read":"ポストに てがみを いれる"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix05","name":"みじかい ぶん","cat":"mixed","items":[{"id":"mix05_01","text":"きょうは　ママと　スーパーに　いく。","read":"きょうは ママと スーパーに いく。"},{"id":"mix05_02","text":"パパと　おおきな　プールで　およぐ。","read":"パパと おおきな プールで およぐ。"},{"id":"mix05_03","text":"あしたは　バスで　えんに　いく。","read":"あしたは バスで えんに いく。"},{"id":"mix05_04","text":"あさごはんに　パンと　チーズを　たべる。","read":"あさごはんに パンと チーズを たべる。"},{"id":"mix05_05","text":"こうえんで　ともだちと　ボールで　あそぶ。","read":"こうえんで ともだちと ボールで あそぶ。"},{"id":"mix05_06","text":"ねこが　ソファの　うえで　ねている。","read":"ねこが ソファの うえで ねている。"},{"id":"mix05_07","text":"あかい　トラックが　みちを　はしる。","read":"あかい トラックが みちを はしる。"},{"id":"mix05_08","text":"レモンを　きって　ジュースを　つくる。","read":"レモンを きって ジュースを つくる。"},{"id":"mix05_09","text":"えんぴつと　ノートを　バッグに　いれる。","read":"えんぴつと ノートを バッグに いれる。"},{"id":"mix05_10","text":"おおきな　ケーキを　みんなで　たべる。","read":"おおきな ケーキを みんなで たべる。"},{"id":"mix05_11","text":"パンダが　のんびり　ささを　たべている。","read":"パンダが のんびり ささを たべている。"},{"id":"mix05_12","text":"ピアノの　おとが　へやから　きこえる。","read":"ピアノの おとが へやから きこえる。"},{"id":"mix05_13","text":"ママが　おいしい　カレーを　つくった。","read":"ママが おいしい カレーを つくった。"},{"id":"mix05_14","text":"きれいな　リボンを　プレゼントに　つける。","read":"きれいな リボンを プレゼントに つける。"},{"id":"mix05_15","text":"ホテルの　ベッドで　ぐっすり　ねむる。","read":"ホテルの ベッドで ぐっすり ねむる。"},{"id":"mix05_16","text":"スーパーで　バナナと　トマトを　かう。","read":"スーパーで バナナと トマトを かう。"},{"id":"mix05_17","text":"ラジオから　たのしい　うたが　きこえる。","read":"ラジオから たのしい うたが きこえる。"},{"id":"mix05_18","text":"カメラを　もって　おでかけを　する。","read":"カメラを もって おでかけを する。"},{"id":"mix05_19","text":"おふろの　あとに　タオルで　からだを　ふく。","read":"おふろの あとに タオルで からだを ふく。"},{"id":"mix05_20","text":"テレビを　けして　パジャマに　きがえる。","read":"テレビを けして パジャマに きがえる。"}],"count":7,"order":"random","thresholds":[2.5,4,6]}];
@@ -294,7 +284,7 @@ function pauseBgm(){++bgmReq;if(bgmSource&&ctx){bgmPos=Math.max(0,ctx.currentTim
 function stopBgm(){pauseBgm();bgmPos=0;previewing=false;if(bgmKind==='star-original'){bgmBuffer=null;bgmLoading=null;}setBgmStatus('BGMを試聴できます');}
 function togglePreview(){if(page!=='settings')return;if(previewing)stopBgm();else{previewing=true;startBgm();}}
 
-/* ===== 録音済み「せーのっ！」: Base64→AudioBuffer、別音声として再生 ===== */
+/* ===== 録音済み「いくぞー！」: Base64→AudioBuffer、別音声として再生 ===== */
 let cueBuffer=null,cuePromise=null,cueSource=null;
 function loadCue(){
   if(cueBuffer)return Promise.resolve(cueBuffer);
@@ -326,7 +316,7 @@ async function playCue(token){
       s.onended=()=>finish(true);
       try{s.start(0);}catch(_){finish(false);}
     });
-  }catch(e){console.warn('録音せーの再生エラー',e);return false;}
+  }catch(e){console.warn('録音いくぞー再生エラー',e);return false;}
 }
 
 /* ===== 正解：ジュエルチャイム（ローカル生成） ===== */
@@ -532,7 +522,7 @@ function refreshCard(){
   run.firstMs=null;run.speechHeard=false;
   $('live-clock').textContent='0.00秒';
   setJudgementEnabled(true);
-  // v4.1どおり、問題が出た時点でタイマーを開始する。出題時に「せーのっ」は鳴らさない。
+  // v4.1どおり、問題が出た時点でタイマーを開始する。出題時に「いくぞー」は鳴らさない。
   const stamp=++clockSeq;
   requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(page==='quiz'&&run?.phase==='question'){
@@ -558,7 +548,7 @@ async function startGame(review=false){
   const pool=review?getReviewItems():progress.sets[progress.completedSets];
   if(!pool?.length){alert('出題できる問題がありません。');return;}
   const queue=review?shuffle(pool).slice(0,Math.min(level.count,pool.length)):clone(pool);
-  cancelSequence();unlockAudio();primeSpeechGesture();loadCue().catch(e=>console.warn('せーのMP3の準備失敗',e));
+  cancelSequence();unlockAudio();primeSpeechGesture();loadCue().catch(e=>console.warn('いくぞーMP3の準備失敗',e));
   const sessionNum=progress.completedSets+1;
   run={levelId:review?'review':level.id,levelName:review?'ふくしゅう':`${stageCaption(progress)} ／ ${sessionNum}セットめ`,
     review,queue:clone(queue),at:0,initialCount:queue.length,setSignature:signature(queue),poolSignature:signature(pool),
@@ -603,7 +593,7 @@ function firstYes(){
   const ms=run.elapsed+(run.startedAt===null?0:performance.now()-run.startedAt);
   run.firstMs=Math.round(ms);run.elapsed=0;run.startedAt=null;++clockSeq;
   run.phase='feedback';run.firstNoRecorded=false;setJudgementEnabled(false);showMic();
-  $('speaking-message').textContent='せーのっ！';
+  $('speaking-message').textContent='いくぞー！';
   const token=++sequence;
   (async()=>{
     await playCue(token);
@@ -641,7 +631,7 @@ function firstNo(){
   $('speaking-message').textContent='あとで もういちど！';
   const token=++sequence;
   const valid=()=>token===sequence&&run?.phase==='feedback'&&page==='quiz';
-  // v4.1の×演出：正解音声 → 録音「せーのっ！」 → 正解音声。
+  // v4.1の×演出：正解音声 → 録音「いくぞー！」 → 正解音声。
   const finish=()=>{if(!valid())return;hideMic();nextCard();};
   const cueThenRead=async()=>{
     if(!valid())return;
@@ -839,7 +829,7 @@ function bind(){
 
   // 録音データをURLに変換して事前準備。
   // Web Audioを第一候補にし、失敗時だけメディア再生→音声合成へ切り替える。
-  const fixedB64=CUE_B64.replace('SI3xZRJZ','SI3x6ZTJZ');
+  const fixedB64=CUE_B64;
   const bytes=Uint8Array.from(atob(fixedB64),x=>x.charCodeAt(0));
   const cueUrl=URL.createObjectURL(new Blob([bytes],{type:'audio/mpeg'}));
   const warmAudio=new Audio(cueUrl);
@@ -904,7 +894,7 @@ function bind(){
         if(ended||token!==sequence)return finish(false);
         if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return finish(false);
         try{
-          utterance=new SpeechSynthesisUtterance('せーのっ');
+          utterance=new SpeechSynthesisUtterance('いくぞー');
           utterance.lang='ja-JP';utterance.rate=1.15;utterance.volume=1;
           const v=selectedVoice();if(v)utterance.voice=v;
           utterance.onend=()=>finish(true);
@@ -930,7 +920,7 @@ function bind(){
           const c=context();
           const resumed=c.resume();if(resumed?.catch)resumed.catch(()=>{});
           source=c.createBufferSource();source.buffer=cueBuffer;
-          gain=c.createGain();gain.gain.value=2.4;
+          gain=c.createGain();gain.gain.value=1;
           source.connect(gain);gain.connect(c.destination);
           source.onended=()=>finish(true);
           source.start(0,0,cueDuration||cueBuffer.duration);
