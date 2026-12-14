@@ -19,18 +19,19 @@ const CUE_B64 = 'SUQzBAAAAAAAIlRTU0UAAAAOAAADTGF2ZjYxLjcuMTAzAAAAAAAAAAAAAAD/8zT
 
 /* ひらがな・カタカナ混合の音読用初期問題（仮カリキュラム） */
 const baseLevels=[{"id":"mix01","name":"ふたつのことば①","cat":"mixed","items":[{"id":"mix01_01","text":"あかい　バス","read":"あかい バス"},{"id":"mix01_02","text":"あおい　クレヨン","read":"あおい クレヨン"},{"id":"mix01_03","text":"しろい　シャツ","read":"しろい シャツ"},{"id":"mix01_04","text":"くろい　ランドセル","read":"くろい ランドセル"},{"id":"mix01_05","text":"きいろい　レモン","read":"きいろい レモン"},{"id":"mix01_06","text":"おおきな　ボール","read":"おおきな ボール"},{"id":"mix01_07","text":"ちいさな　コップ","read":"ちいさな コップ"},{"id":"mix01_08","text":"ながい　リボン","read":"ながい リボン"},{"id":"mix01_09","text":"まるい　クッキー","read":"まるい クッキー"},{"id":"mix01_10","text":"やわらかい　パン","read":"やわらかい パン"},{"id":"mix01_11","text":"あまい　ケーキ","read":"あまい ケーキ"},{"id":"mix01_12","text":"つめたい　アイス","read":"つめたい アイス"},{"id":"mix01_13","text":"あつい　スープ","read":"あつい スープ"},{"id":"mix01_14","text":"はやい　ロケット","read":"はやい ロケット"},{"id":"mix01_15","text":"かわいい　パンダ","read":"かわいい パンダ"},{"id":"mix01_16","text":"きれいな　ガラス","read":"きれいな ガラス"},{"id":"mix01_17","text":"みじかい　スカート","read":"みじかい スカート"},{"id":"mix01_18","text":"おもい　バッグ","read":"おもい バッグ"},{"id":"mix01_19","text":"おいしい　チーズ","read":"おいしい チーズ"},{"id":"mix01_20","text":"ふわふわの　タオル","read":"ふわふわの タオル"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix02","name":"ふたつのことば②","cat":"mixed","items":[{"id":"mix02_01","text":"パンを　たべる","read":"パンを たべる"},{"id":"mix02_02","text":"ジュースを　のむ","read":"ジュースを のむ"},{"id":"mix02_03","text":"ボールを　なげる","read":"ボールを なげる"},{"id":"mix02_04","text":"バスに　のる","read":"バスに のる"},{"id":"mix02_05","text":"テレビを　みる","read":"テレビを みる"},{"id":"mix02_06","text":"ピアノを　ひく","read":"ピアノを ひく"},{"id":"mix02_07","text":"ペンで　かく","read":"ペンで かく"},{"id":"mix02_08","text":"ドアを　あける","read":"ドアを あける"},{"id":"mix02_09","text":"ノートを　ひらく","read":"ノートを ひらく"},{"id":"mix02_10","text":"シャツを　きる","read":"シャツを きる"},{"id":"mix02_11","text":"ベルトを　しめる","read":"ベルトを しめる"},{"id":"mix02_12","text":"スープを　つくる","read":"スープを つくる"},{"id":"mix02_13","text":"プリンを　かう","read":"プリンを かう"},{"id":"mix02_14","text":"カメラで　とる","read":"カメラで とる"},{"id":"mix02_15","text":"ラジオを　きく","read":"ラジオを きく"},{"id":"mix02_16","text":"プールで　およぐ","read":"プールで およぐ"},{"id":"mix02_17","text":"ダンスを　おどる","read":"ダンスを おどる"},{"id":"mix02_18","text":"ゲームで　あそぶ","read":"ゲームで あそぶ"},{"id":"mix02_19","text":"マスクを　つける","read":"マスクを つける"},{"id":"mix02_20","text":"ゴミを　ひろう","read":"ゴミを ひろう"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix03","name":"みっつのことば①","cat":"mixed","items":[{"id":"mix03_01","text":"ママが　パンを　やく","read":"ママが パンを やく"},{"id":"mix03_02","text":"パパが　バスに　のる","read":"パパが バスに のる"},{"id":"mix03_03","text":"ぼくは　アイスを　たべる","read":"ぼくは アイスを たべる"},{"id":"mix03_04","text":"いぬが　ボールを　おう","read":"いぬが ボールを おう"},{"id":"mix03_05","text":"ねこが　ソファで　ねる","read":"ねこが ソファで ねる"},{"id":"mix03_06","text":"あかい　バスが　くる","read":"あかい バスが くる"},{"id":"mix03_07","text":"おおきな　トラックが　とおる","read":"おおきな トラックが とおる"},{"id":"mix03_08","text":"パンダが　ささを　たべる","read":"パンダが ささを たべる"},{"id":"mix03_09","text":"ちいさな　コップで　のむ","read":"ちいさな コップで のむ"},{"id":"mix03_10","text":"おいしい　スープを　つくる","read":"おいしい スープを つくる"},{"id":"mix03_11","text":"あまい　プリンを　たべる","read":"あまい プリンを たべる"},{"id":"mix03_12","text":"しろい　シャツを　きる","read":"しろい シャツを きる"},{"id":"mix03_13","text":"きいろい　ペンで　かく","read":"きいろい ペンで かく"},{"id":"mix03_14","text":"あおい　リボンを　むすぶ","read":"あおい リボンを むすぶ"},{"id":"mix03_15","text":"くつを　ロッカーに　いれる","read":"くつを ロッカーに いれる"},{"id":"mix03_16","text":"ゆびで　ボタンを　おす","read":"ゆびで ボタンを おす"},{"id":"mix03_17","text":"うみに　ヨットが　うかぶ","read":"うみに ヨットが うかぶ"},{"id":"mix03_18","text":"へやで　ピアノを　ひく","read":"へやで ピアノを ひく"},{"id":"mix03_19","text":"みんなで　ダンスを　する","read":"みんなで ダンスを する"},{"id":"mix03_20","text":"ともだちと　カードで　あそぶ","read":"ともだちと カードで あそぶ"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix04","name":"みっつのことば②","cat":"mixed","items":[{"id":"mix04_01","text":"ママと　スーパーへ　いく","read":"ママと スーパーへ いく"},{"id":"mix04_02","text":"パパと　プールへ　いく","read":"パパと プールへ いく"},{"id":"mix04_03","text":"バスで　こうえんへ　いく","read":"バスで こうえんへ いく"},{"id":"mix04_04","text":"ミルクと　パンを　だす","read":"ミルクと パンを だす"},{"id":"mix04_05","text":"バナナを　おさらに　のせる","read":"バナナを おさらに のせる"},{"id":"mix04_06","text":"タオルで　かおを　ふく","read":"タオルで かおを ふく"},{"id":"mix04_07","text":"クレヨンで　はなを　かく","read":"クレヨンで はなを かく"},{"id":"mix04_08","text":"ノートに　なまえを　かく","read":"ノートに なまえを かく"},{"id":"mix04_09","text":"カメラで　そらを　とる","read":"カメラで そらを とる"},{"id":"mix04_10","text":"ホテルで　よく　ねる","read":"ホテルで よく ねる"},{"id":"mix04_11","text":"テーブルに　おさらを　おく","read":"テーブルに おさらを おく"},{"id":"mix04_12","text":"レストランで　カレーを　たべる","read":"レストランで カレーを たべる"},{"id":"mix04_13","text":"ピンクの　はなを　かう","read":"ピンクの はなを かう"},{"id":"mix04_14","text":"トマトを　はんぶんに　きる","read":"トマトを はんぶんに きる"},{"id":"mix04_15","text":"ベッドで　ほんを　よむ","read":"ベッドで ほんを よむ"},{"id":"mix04_16","text":"ドアの　まえで　まつ","read":"ドアの まえで まつ"},{"id":"mix04_17","text":"ロケットが　そらへ　とぶ","read":"ロケットが そらへ とぶ"},{"id":"mix04_18","text":"シールを　ノートに　はる","read":"シールを ノートに はる"},{"id":"mix04_19","text":"スプーンで　スープを　のむ","read":"スプーンで スープを のむ"},{"id":"mix04_20","text":"ポストに　てがみを　いれる","read":"ポストに てがみを いれる"}],"count":7,"order":"random","thresholds":[2.5,4,6]},{"id":"mix05","name":"みじかい ぶん","cat":"mixed","items":[{"id":"mix05_01","text":"きょうは　ママと　スーパーに　いく。","read":"きょうは ママと スーパーに いく。"},{"id":"mix05_02","text":"パパと　おおきな　プールで　およぐ。","read":"パパと おおきな プールで およぐ。"},{"id":"mix05_03","text":"あしたは　バスで　えんに　いく。","read":"あしたは バスで えんに いく。"},{"id":"mix05_04","text":"あさごはんに　パンと　チーズを　たべる。","read":"あさごはんに パンと チーズを たべる。"},{"id":"mix05_05","text":"こうえんで　ともだちと　ボールで　あそぶ。","read":"こうえんで ともだちと ボールで あそぶ。"},{"id":"mix05_06","text":"ねこが　ソファの　うえで　ねている。","read":"ねこが ソファの うえで ねている。"},{"id":"mix05_07","text":"あかい　トラックが　みちを　はしる。","read":"あかい トラックが みちを はしる。"},{"id":"mix05_08","text":"レモンを　きって　ジュースを　つくる。","read":"レモンを きって ジュースを つくる。"},{"id":"mix05_09","text":"えんぴつと　ノートを　バッグに　いれる。","read":"えんぴつと ノートを バッグに いれる。"},{"id":"mix05_10","text":"おおきな　ケーキを　みんなで　たべる。","read":"おおきな ケーキを みんなで たべる。"},{"id":"mix05_11","text":"パンダが　のんびり　ささを　たべている。","read":"パンダが のんびり ささを たべている。"},{"id":"mix05_12","text":"ピアノの　おとが　へやから　きこえる。","read":"ピアノの おとが へやから きこえる。"},{"id":"mix05_13","text":"ママが　おいしい　カレーを　つくった。","read":"ママが おいしい カレーを つくった。"},{"id":"mix05_14","text":"きれいな　リボンを　プレゼントに　つける。","read":"きれいな リボンを プレゼントに つける。"},{"id":"mix05_15","text":"ホテルの　ベッドで　ぐっすり　ねむる。","read":"ホテルの ベッドで ぐっすり ねむる。"},{"id":"mix05_16","text":"スーパーで　バナナと　トマトを　かう。","read":"スーパーで バナナと トマトを かう。"},{"id":"mix05_17","text":"ラジオから　たのしい　うたが　きこえる。","read":"ラジオから たのしい うたが きこえる。"},{"id":"mix05_18","text":"カメラを　もって　おでかけを　する。","read":"カメラを もって おでかけを する。"},{"id":"mix05_19","text":"おふろの　あとに　タオルで　からだを　ふく。","read":"おふろの あとに タオルで からだを ふく。"},{"id":"mix05_20","text":"テレビを　けして　パジャマに　きがえる。","read":"テレビを けして パジャマに きがえる。"}],"count":7,"order":"random","thresholds":[2.5,4,6]}];
-const defaultSettings={voice:true,resultVoice:true,timer:false,rate:0.95,voiceURI:'',slowSec:3.5,bgmLevel:0.04};
+const defaultSettings={voice:true,resultVoice:true,timer:false,rate:0.95,voiceURI:'',slowSec:3.5,bgmLevel:0.06,bgmDefaultRevision:1};
+function normalizeSettings(settings){const src=settings||{};const out={...defaultSettings,...src};if(!src.bgmDefaultRevision&&Number(src.bgmLevel)===.04)out.bgmLevel=.06;out.bgmDefaultRevision=1;return out;}
 let saved={};try{saved=JSON.parse(localStorage.getItem(KEY))||{};}catch(_){}
 let data={levels:clone(baseLevels),records:[],settings:clone(defaultSettings),current:'mix01',...saved};
 if(!Array.isArray(data.levels))data.levels=[];if(!Array.isArray(data.records))data.records=[];
-data.settings={...defaultSettings,...data.settings};
+data.settings=normalizeSettings(saved.settings);
 /* ===== Google account sync (isolated per app and account) ===== */
 const APP_ID='surasura-star', CLOUD_KEY=APP_ID+':cloud:';
 const firebaseConfig={apiKey:'AIzaSyClX1vzLw0IwXLQdPqXutwUf2LRWK9khyU',authDomain:'learning-games-52903.firebaseapp.com',projectId:'learning-games-52903',storageBucket:'learning-games-52903.firebasestorage.app',messagingSenderId:'549307980261',appId:'1:549307980261:web:ce91736f108649539df70c'};
 let sdk=null,auth=null,db=null,account=null,authReady=false,busy=false,syncStarting=false,syncTimer=0;
 let guestData=null;
 function blankData(){return {levels:clone(baseLevels),records:[],settings:clone(defaultSettings),current:'mix01',levelCatalogVersion:CATALOG};}
-function validData(d){if(!d||!Array.isArray(d.levels)||!d.levels.length||!Array.isArray(d.records)||d.levels.some(l=>!l||typeof l.id!=='string'||!Array.isArray(l.items)))throw Error('Invalid data');return {...d,settings:{...defaultSettings,...d.settings}};}
+function validData(d){if(!d||!Array.isArray(d.levels)||!d.levels.length||!Array.isArray(d.records)||d.levels.some(l=>!l||typeof l.id!=='string'||!Array.isArray(l.items)))throw Error('Invalid data');return {...d,settings:normalizeSettings(d.settings)};}
 function readCache(uid){try{const c=JSON.parse(localStorage.getItem(CLOUD_KEY+uid)||'null');return c&&Number.isInteger(c.rev)&&c.rev>=0?{...c,data:validData(c.data)}:null;}catch(_){return null;}}
 function storeAccount(a){try{localStorage.setItem(CLOUD_KEY+a.uid,JSON.stringify({rev:a.rev,dirty:a.dirty,data}));a.localError=false;return true;}catch(e){a.localError=true;console.warn(e);return false;}}
 function persist(){
@@ -178,7 +179,7 @@ function showRecovery(replay,skip){
 
 /* ===== Web Audio: Danmakuは必ずGainNodeを通す ===== */
 let ctx=null,bgmGain=null,bgmBuffer=null,bgmLoading=null,bgmSource=null,bgmPos=0,bgmStarted=0,bgmReq=0,bgmKind='',previewing=false;
-function bgmVol(){const n=Number(data.settings.bgmLevel);return Number.isFinite(n)?Math.max(0,Math.min(.25,n)):.04;}
+function bgmVol(){const n=Number(data.settings.bgmLevel);return Number.isFinite(n)?Math.max(0,Math.min(.25,n)):.06;}
 function context(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('AudioContext非対応');ctx=new AC();bgmGain=ctx.createGain();bgmGain.gain.value=bgmVol();bgmGain.connect(ctx.destination);}return ctx;}
 function ensureAmbient(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(_){}}
 function unlockAudio(){ensureAmbient();try{context().resume()?.catch?.(()=>{});}catch(e){console.warn(e);}}
@@ -236,7 +237,7 @@ function makeStarBgm(c){
 /* Game soundtrack and effects, automatically loaded. */
 const STAR_AUDIO={
  bgm:{name:'蒼風の一閃',path:'audio/star-stage-bgm.m4a'},
- slash:{name:'刀で斬る2',path:'audio/katana-2.mp3?v=original192'},
+ slash:{name:'クイズ ピンポン02-2（速・シングル）',url:'https://otologic.jp/sounds/se/pre2/Quiz-Ding_Dong02-2%28Fast-Single%29.mp3'},
  cheer:{name:'歓声 群衆01-6（高・短）',url:'https://otologic.jp/sounds/se/pre2/Cheer-Crowd01-6%28High-Short%29.mp3'}
 };
 const starBuffers={},starPending={};
@@ -272,7 +273,8 @@ function playClearCheer(){
  }catch(_){}}
  try{if(!cheerMedia)cheerMedia=new Audio(STAR_AUDIO.cheer.url);cheerMedia.volume=.65;cheerMedia.play()?.catch?.(()=>{});}catch(_){}
 }
-function primeStarAudio(){loadStarSound('bgm');loadStarSound('slash');loadStarSound('cheer');if(!cheerMedia){try{cheerMedia=new Audio(STAR_AUDIO.cheer.url);cheerMedia.preload='auto';}catch(_){}}}
+let correctMedia=null;
+function primeStarAudio(){loadStarSound('bgm');loadStarSound('slash');loadStarSound('cheer');if(!correctMedia){try{correctMedia=new Audio(STAR_AUDIO.slash.url);correctMedia.preload='auto';correctMedia.load();}catch(_){}}if(!cheerMedia){try{cheerMedia=new Audio(STAR_AUDIO.cheer.url);cheerMedia.preload='auto';}catch(_){}}}
 function loadBgm(){
   if(bgmBuffer)return Promise.resolve(bgmBuffer);
   if(!bgmLoading)bgmLoading=loadStarSound('bgm').then(b=>{bgmBuffer=b||makeStarBgm(context());bgmKind=b?'soukaze':'star-original';return bgmBuffer;}).catch(e=>{bgmLoading=null;throw e;});
@@ -344,9 +346,22 @@ function fallbackJingle(onDone){
   }catch(e){console.warn('正解音再生失敗',e);}
   alarm=setTimeout(finish,460);
 }
+function playCorrectMedia(onDone){
+  let a=null,done=false,alarm=0;
+  const clean=()=>{clearTimeout(alarm);if(a){a.onended=a.onerror=a.onplaying=null;try{a.pause();a.currentTime=0;}catch(_){}}};
+  const cancel=()=>{if(done)return;done=true;clean();};
+  const finish=(ok)=>{if(done)return;done=true;clean();if(jingleTask===cancel)jingleTask=null;if(ok)onDone();else fallbackJingle(onDone);};
+  try{
+    ensureAmbient();a=correctMedia||(correctMedia=new Audio(STAR_AUDIO.slash.url));a.volume=.85;
+    a.onended=()=>finish(true);a.onerror=()=>finish(false);
+    a.onplaying=()=>{clearTimeout(alarm);alarm=setTimeout(()=>finish(true),1500);};
+    jingleTask=cancel;alarm=setTimeout(()=>finish(false),450);
+    a.currentTime=0;const p=a.play();if(p?.catch)p.catch(()=>finish(false));
+  }catch(_){finish(false);}
+}
 function startJingle(onDone){
  stopJingle();const b=starBuffers.slash;
- if(!b){fallbackJingle(onDone);return;}
+ if(!b){playCorrectMedia(onDone);return;}
  let s=null,g=null,alarm=0,done=false;
  const clean=()=>{clearTimeout(alarm);if(s){s.onended=null;try{s.stop();s.disconnect();g?.disconnect();}catch(_){}}};
  const cancel=()=>{done=true;clean();};
@@ -747,7 +762,7 @@ function addLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認し�
 function deleteLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}if(data.levels.length<2||!confirm('このレベルを削除しますか？'))return;const id=$('edit-level').value;data.levels=data.levels.filter(l=>l.id!==id);if(data.current===id)data.current=data.levels[0].id;persist();renderSettings();}
 function resetLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const id=$('edit-level').value,l=baseLevels.find(x=>x.id===id);if(!l)return alert('追加したレベルは初期化できません。');if(!confirm('初期状態に戻しますか？'))return;data.levels[data.levels.findIndex(x=>x.id===id)]=clone(l);persist();fillEditor();}
 function exportData(){const b=new Blob([JSON.stringify({type:'surasura_star',data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='surasura_star_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-function importData(file){if(!file||!syncCanEdit())return;const originalAccount=account;file.text().then(s=>{if(account!==originalAccount||!syncCanEdit())throw Error('Account changed');const obj=JSON.parse(s);if(obj.type&&obj.type!=='surasura_star')throw Error('別アプリのバックアップ');const d=obj.type==='surasura_star'?obj.data:obj;if(!Array.isArray(d?.levels)||!Array.isArray(d?.records))throw Error('形式エラー');if(!confirm('現在の設定と記録を置き換えますか？'))return;data={...data,...d,settings:{...defaultSettings,...d.settings},levelCatalogVersion:''};reconcileLevels();persist();showPage('records',{force:true});alert('復元しました！');}).catch(()=>alert('バックアップを読み込めませんでした。'));}
+function importData(file){if(!file||!syncCanEdit())return;const originalAccount=account;file.text().then(s=>{if(account!==originalAccount||!syncCanEdit())throw Error('Account changed');const obj=JSON.parse(s);if(obj.type&&obj.type!=='surasura_star')throw Error('別アプリのバックアップ');const d=obj.type==='surasura_star'?obj.data:obj;if(!Array.isArray(d?.levels)||!Array.isArray(d?.records))throw Error('形式エラー');if(!confirm('現在の設定と記録を置き換えますか？'))return;data={...data,...d,settings:normalizeSettings(d.settings),levelCatalogVersion:''};reconcileLevels();persist();showPage('records',{force:true});alert('復元しました！');}).catch(()=>alert('バックアップを読み込めませんでした。'));}
 
 
 function buildSettings(){
@@ -770,7 +785,7 @@ function buildSettings(){
   if(!$('bgm-status')){const p=document.createElement('p');p.id='bgm-status';p.className='help';block.append(p);}
   const old=$('otologic-credit');if(old)old.style.display='none';
   document.querySelectorAll('#page-edit .help').forEach(el=>{if(el.textContent.includes('読み上げが動かない時は「つぎへ」'))el.textContent='読み上げが動かなくても○×で進めます。';});
-  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';block.append(p);}
+  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、クイズ ピンポン02-2、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';block.append(p);}
 }
 function bind(){
   $('btn-start').onclick=()=>startGame();$('btn-start-level').onclick=()=>startGame();
@@ -951,7 +966,7 @@ buildSettings();
 
 // 音源変更に合わせ、設定画面のクレジットも修正。
 if($('bgm-danmaku-credit')){
-  $('bgm-danmaku-credit').textContent='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';
+  $('bgm-danmaku-credit').textContent='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、クイズ ピンポン02-2、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';
 }
 bind();
 showPage('home',{force:true});
