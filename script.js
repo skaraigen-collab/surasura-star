@@ -236,7 +236,7 @@ function makeStarBgm(c){
 /* Game soundtrack and effects, automatically loaded. */
 const STAR_AUDIO={
  bgm:{name:'蒼風の一閃',path:'audio/star-stage-bgm.m4a'},
- slash:{name:'刀で斬る2',path:'audio/katana-2.mp3'},
+ slash:{name:'刀で斬る2',path:'audio/katana-2.mp3?v=original192'},
  cheer:{name:'歓声 群衆01-6（高・短）',url:'https://otologic.jp/sounds/se/pre2/Cheer-Crowd01-6%28High-Short%29.mp3'}
 };
 const starBuffers={},starPending={};
