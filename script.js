@@ -758,7 +758,7 @@ function buildSettings(){
   if(!$('bgm-status')){const p=document.createElement('p');p.id='bgm-status';p.className='help';block.append(p);}
   const old=$('otologic-credit');if(old)old.style.display='none';
   document.querySelectorAll('#page-edit .help').forEach(el=>{if(el.textContent.includes('読み上げが動かない時は「つぎへ」'))el.textContent='読み上げが動かなくても○×で進めます。';});
-  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。正解音は素材取得まで仮音源。';block.append(p);}
+  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';block.append(p);}
 }
 function bind(){
   $('btn-start').onclick=()=>startGame();$('btn-start-level').onclick=()=>startGame();
@@ -925,7 +925,7 @@ buildSettings();
 
 // 音源変更に合わせ、設定画面のクレジットも修正。
 if($('bgm-danmaku-credit')){
-  $('bgm-danmaku-credit').textContent='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。正解音は素材取得まで仮音源。';
+  $('bgm-danmaku-credit').textContent='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、刀で斬る2 / 効果音ラボ、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';
 }
 bind();
 showPage('home',{force:true});
