@@ -366,11 +366,22 @@ function primeSpeechGesture(){
   try{const u=new SpeechSynthesisUtterance(' ');u.lang='ja-JP';u.volume=0;u.rate=2;speechSynthesis.speak(u);voicePrimed=true;}catch(e){console.warn('音声初期化エラー',e);}
 }
 function cancelVoice(){if(voiceTask){voiceTask.cancel();voiceTask=null;}}
-function speakAnswer(text,token,onDone,onFail){
-  if(!('SpeechSynthesisUtterance' in window)){onFail();return;}
-  const utterance=new SpeechSynthesisUtterance(text.replace(/　/g,' ')),v=selectedVoice();
-  utterance.lang=v?.lang||'ja-JP';if(v)utterance.voice=v;
-  utterance.rate=Number(data.settings.rate)||.95;utterance.pitch=1;utterance.volume=1;
+function prepareAnswer(text){
+  if(!('SpeechSynthesisUtterance' in window))return null;
+  try{
+    const utterance=new SpeechSynthesisUtterance(text.replace(/　/g,' ')),v=selectedVoice();
+    utterance.lang=v?.lang||'ja-JP';if(v)utterance.voice=v;
+    utterance.rate=Number(data.settings.rate)||.95;utterance.pitch=1;utterance.volume=1;
+    return utterance;
+  }catch(e){console.warn('読み上げ準備エラー',e);return null;}
+}
+function prepareCurrentReading(){
+  const q=run?.queue?.[run.at];
+  return data.settings.resultVoice&&q?prepareAnswer(q.read):null;
+}
+function speakAnswer(text,token,onDone,onFail,prepared=null){
+  const utterance=prepared||prepareAnswer(text);
+  if(!utterance){onFail();return;}
   let begun=false,done=false,startWatch=0,endWatch=0;
   const clear=()=>{clearTimeout(startWatch);clearTimeout(endWatch);if(voiceTask===task)voiceTask=null;};
   const task={cancel:()=>{done=true;clear();utterance.onstart=utterance.onend=utterance.onerror=null;}};
@@ -572,7 +583,7 @@ function recordFinal(ok,fromFirstNo=false){
   return slowAgain;
 }
 // TTSが鳴らない端末では再生ボタンでリトライでき、スキップもできる。
-function playReading(token,done){
+function playReading(token,done,prepared=null){
   if(token!==sequence||page!=='quiz'||run?.phase!=='feedback')return;
   const q=run.queue[run.at];
   if(!data.settings.resultVoice){done(false);return;}
@@ -584,7 +595,7 @@ function playReading(token,done){
       try{speechSynthesis.cancel();}catch(_){}
       primeSpeechGesture();playReading(token,done);
     },()=>{hideRecovery();cancelVoice();done(false);});
-  });
+  },prepared);
 }
 function firstYes(){
   if(!run||run.phase!=='question')return;
@@ -634,8 +645,9 @@ function firstNo(){
   const finish=()=>{if(!valid())return;hideMic();nextCard();};
   const cueThenRead=async()=>{
     if(!valid())return;
+    const prepared=prepareCurrentReading();
     showMic();await playCue(token);if(!valid())return;
-    playReading(token,()=>finish());
+    playReading(token,()=>finish(),prepared);
   };
   if(data.settings.resultVoice)playReading(token,()=>cueThenRead());
   else cueThenRead();
@@ -843,10 +855,27 @@ function bind(){
     if(liveCue){const active=liveCue;liveCue=null;active.cancel();}
     originalStopCue();
   };
+  // Trim only quiet trailing audio and retain a small natural pause.
+  function cueEndTime(b){
+    const sr=b.sampleRate,win=Math.max(1,Math.round(sr*.01)),channels=Array.from({length:b.numberOfChannels},(_,i)=>b.getChannelData(i));
+    const levels=[];let max=0;
+    for(let i=0;i<b.length;i+=win){
+      let sum=0,n=0;for(const ch of channels)for(let j=i;j<Math.min(i+win,b.length);j++){sum+=ch[j]*ch[j];n++;}
+      const rms=Math.sqrt(sum/Math.max(1,n));levels.push(rms);max=Math.max(max,rms);
+    }
+    if(max<.005)return b.duration;
+    const threshold=Math.max(.0005,max*.008);
+    let last=levels.length-1;
+    while(last>=0&&levels[last]<threshold)last--;
+    if(last<0)return b.duration;
+    const end=Math.min(b.duration,((last+1)*win)/sr+.045);
+    return b.duration-end>.035?end:b.duration;
+  }
+  let cueDuration=0;
   loadCue=function(){
     if(cueBuffer)return Promise.resolve(cueBuffer);
     if(!cuePromise)cuePromise=context().decodeAudioData(bytes.slice().buffer).then(b=>{
-      cueBuffer=b;return b;
+      cueDuration=cueEndTime(b);cueBuffer=b;return b;
     }).catch(e=>{cuePromise=null;throw e;});
     return cuePromise;
   };
@@ -904,7 +933,7 @@ function bind(){
           gain=c.createGain();gain.gain.value=2.4;
           source.connect(gain);gain.connect(c.destination);
           source.onended=()=>finish(true);
-          source.start();
+          source.start(0,0,cueDuration||cueBuffer.duration);
           // iPhoneで音声コンテキストが停止したままなら別方式へ切り替える。
           setTimeout(()=>{
             if(!ended&&c.state==='suspended'){
@@ -957,6 +986,7 @@ firstYes = function(){
   const entry=run.entries[run.entries.length-1];
 
   const token=++sequence;
+  const prepared=prepareCurrentReading();
 
   (async()=>{
     try{
@@ -981,7 +1011,7 @@ firstYes = function(){
 hideMic();
 startJingle(() => nextCard());
 
-    });
+    },prepared);
   })();
 };
 
