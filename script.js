@@ -180,7 +180,17 @@ function showRecovery(replay,skip){
 let ctx=null,bgmGain=null,bgmBuffer=null,bgmLoading=null,bgmSource=null,bgmPos=0,bgmStarted=0,bgmReq=0,bgmKind='',previewing=false;
 function bgmVol(){const n=Number(data.settings.bgmLevel);return Number.isFinite(n)?Math.max(0,Math.min(.25,n)):.04;}
 function context(){if(!ctx){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw Error('AudioContext非対応');ctx=new AC();bgmGain=ctx.createGain();bgmGain.gain.value=bgmVol();bgmGain.connect(ctx.destination);}return ctx;}
-function unlockAudio(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(_){}try{context().resume()?.catch?.(()=>{});}catch(e){console.warn(e);}}
+function ensureAmbient(){try{if(navigator.audioSession&&navigator.audioSession.type!=='ambient')navigator.audioSession.type='ambient';}catch(_){}}
+function unlockAudio(){ensureAmbient();try{context().resume()?.catch?.(()=>{});}catch(e){console.warn(e);}}
+function restoreBgmAudio(){
+  ensureAmbient();
+  if(!ctx||!bgmSource||document.hidden||!(page==='quiz'||(page==='settings'&&previewing)))return;
+  try{
+    if(bgmGain){bgmGain.gain.cancelScheduledValues(ctx.currentTime);bgmGain.gain.setTargetAtTime(bgmVol(),ctx.currentTime,.02);}
+    if(ctx.state!=='running'&&ctx.state!=='closed'&&navigator.audioSession?.state!=='interrupted')ctx.resume()?.catch?.(()=>{});
+  }catch(e){console.warn('BGM復帰エラー',e);}
+}
+try{navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state!=='interrupted')restoreBgmAudio();});}catch(_){}
 function setBgmStatus(msg){if($('bgm-status'))$('bgm-status').textContent=msg;if($('bgm-preview'))$('bgm-preview').textContent=previewing?'■ 試聴を止める':'▶ BGMを試聴する';}
 function setBgmVol(n){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}data.settings.bgmLevel=Math.max(0,Math.min(.25,Number(n)||0));if(ctx)bgmGain.gain.setTargetAtTime(bgmVol(),ctx.currentTime,.02);$('bgm-level-label').textContent=Math.round(bgmVol()*100)+'%';persist();}
 // Original 8-bar stage-pop loop. All audio generated locally, no remote fetch.
@@ -269,7 +279,7 @@ function loadBgm(){
   return bgmLoading;
 }
 function startBgm(){
-  unlockAudio();if(bgmSource)return;let c;try{c=context();}catch(e){setBgmStatus('BGM再生に非対応');return;}
+  unlockAudio();if(bgmSource){restoreBgmAudio();return;}let c;try{c=context();}catch(e){setBgmStatus('BGM再生に非対応');return;}
   const req=++bgmReq;setBgmStatus('BGMを読み込み中…');
   loadBgm().then(b=>{
     if(req!==bgmReq||bgmSource||!(page==='quiz'||(page==='settings'&&previewing)))return;
@@ -353,7 +363,7 @@ let voicePrimed=false;
 function primeSpeechGesture(){
   if(voicePrimed||!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
   // iPhoneでは最初のspeak()にタップ操作が必要。ゲーム開始タップで先に許可する。
-  try{const u=new SpeechSynthesisUtterance(' ');u.lang='ja-JP';u.volume=0;u.rate=2;speechSynthesis.speak(u);voicePrimed=true;}catch(e){console.warn('音声初期化エラー',e);}
+  try{ensureAmbient();const u=new SpeechSynthesisUtterance(' ');u.lang='ja-JP';u.volume=0;u.rate=2;speechSynthesis.speak(u);voicePrimed=true;}catch(e){console.warn('音声初期化エラー',e);}
 }
 function cancelVoice(){if(voiceTask){voiceTask.cancel();voiceTask=null;}}
 function prepareAnswer(text){
@@ -373,7 +383,7 @@ function speakAnswer(text,token,onDone,onFail,prepared=null){
   const utterance=prepared||prepareAnswer(text);
   if(!utterance){onFail();return;}
   let begun=false,done=false,startWatch=0,endWatch=0;
-  const clear=()=>{clearTimeout(startWatch);clearTimeout(endWatch);if(voiceTask===task)voiceTask=null;};
+  const clear=()=>{clearTimeout(startWatch);clearTimeout(endWatch);if(voiceTask===task)voiceTask=null;restoreBgmAudio();};
   const task={cancel:()=>{done=true;clear();utterance.onstart=utterance.onend=utterance.onerror=null;}};
   voiceTask=task;
   const valid=()=>!done&&token===sequence&&page==='quiz'&&run?.phase==='feedback';
@@ -381,7 +391,7 @@ function speakAnswer(text,token,onDone,onFail,prepared=null){
   utterance.onend=()=>{if(!valid())return;done=true;clear();if(begun)onDone();else onFail();};
   utterance.onerror=e=>{if(!valid())return;console.warn('読み上げエラー',e.error);done=true;clear();onFail();};
   startWatch=setTimeout(()=>{if(valid()&&!begun){done=true;clear();onFail();}},2200);
-  try{speechSynthesis.speak(utterance);}catch(e){console.warn(e);done=true;clear();onFail();}
+  try{ensureAmbient();speechSynthesis.speak(utterance);}catch(e){console.warn(e);done=true;clear();onFail();}
 }
 function cancelSequence({speech=true}={}){
   stopCheer();
@@ -837,10 +847,7 @@ function bind(){
   try{warmAudio.load();}catch(_){}
   const originalStopCue=stopCue;
   let liveCue=null;
-  function duckCue(on){
-    if(!ctx||!bgmGain)return;
-    try{bgmGain.gain.setTargetAtTime(on?bgmVol()*.08:bgmVol(),ctx.currentTime,.02);}catch(_){}
-  }
+  // Keep the configured BGM volume while the recorded cue plays.
   stopCue=function(){
     if(liveCue){const active=liveCue;liveCue=null;active.cancel();}
     originalStopCue();
@@ -872,7 +879,7 @@ function bind(){
   playCue=function(token){
     if(token!==sequence)return Promise.resolve(false);
     stopCue();
-    duckCue(true);
+    ensureAmbient();
     return new Promise(resolve=>{
       let ended=false,source=null,gain=null,media=null,utterance=null;
       let watchdog=null;
@@ -884,7 +891,7 @@ function bind(){
         if(source){source.onended=null;try{source.stop();}catch(_){}try{source.disconnect();gain?.disconnect();}catch(_){}}
         if(utterance){utterance.onend=null;utterance.onerror=null;}
         if(liveCue?.cancel===cancel)liveCue=null;
-        duckCue(false);
+        restoreBgmAudio();
         resolve(ok);
       };
       const cancel=()=>finish(false);
@@ -899,7 +906,7 @@ function bind(){
           const v=selectedVoice();if(v)utterance.voice=v;
           utterance.onend=()=>finish(true);
           utterance.onerror=()=>finish(false);
-          speechSynthesis.speak(utterance);
+          ensureAmbient();speechSynthesis.speak(utterance);
         }catch(e){console.warn('合図の代替音声も失敗',e);finish(false);}
       }
       function mediaFallback(){
@@ -909,7 +916,7 @@ function bind(){
           media.preload='auto';media.volume=1;
           media.onended=()=>finish(true);
           media.onerror=()=>synthFallback();
-          const p=media.play();
+          ensureAmbient();const p=media.play();
           if(p?.catch)p.catch(()=>synthFallback());
         }catch(e){console.warn('録音のメディア再生失敗',e);synthFallback();}
       }
