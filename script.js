@@ -522,6 +522,28 @@ function stageCaption(p){
   const pack=packs[p?.stageIndex||0];
   return (pack?.levelName||'')+(pack?.partTotal>1?` (${pack.part}/${pack.partTotal})`:'');
 }
+// Settings-only explicit override of the automatic daily progression.
+function renderStartPosition(){
+  const select=$('start-position');if(!select)return;
+  const p=ensureDaily(),packs=dailyPacks(),selected=select.value;
+  select.innerHTML=packs.map(pack=>{
+    const i=data.levels.findIndex(l=>l.id===pack.levelId)+1;
+    return `<option value="${esc(pack.key)}">Lv.${i} ${esc(pack.levelName)}${pack.partTotal>1?' ('+pack.part+'/'+pack.partTotal+')':''}</option>`;
+  }).join('');
+  select.value=packs.some(x=>x.key===selected)?selected:(packs[p?.stageIndex]?.key||packs.at(-1)?.key||'');
+  $('start-position-current').textContent='現在：'+stageCaption(p)+(p&&!p.finished?'（'+p.completedSets+'/5セット）':'');
+  $('apply-start-position').disabled=!packs.length||!syncCanEdit();
+}
+function applyStartPosition(){
+  if(page!=='settings'||run||!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}
+  const packs=dailyPacks(),key=$('start-position').value,idx=packs.findIndex(x=>x.key===key);
+  if(idx<0)return;
+  const pack=packs[idx],old=ensureDaily(),label='Lv.'+(data.levels.findIndex(l=>l.id===pack.levelId)+1)+' '+pack.levelName+(pack.partTotal>1?' ('+pack.part+'/'+pack.partTotal+')':'');
+  if(!confirm(label+' の1セット目から今日始めますか？\n現在の学習位置と本日のセット進捗を変更します。過去の成績は残ります。'))return;
+  data.current=pack.levelId;
+  data.dailyMode=initialDaily(idx,'');
+  persist();showPage('home',{force:true});
+}
 function chooseLevelForTomorrow(levelId){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}
   const packs=dailyPacks();const idx=packs.findIndex(p=>p.levelId===levelId);
   if(idx<0)return;
@@ -763,14 +785,14 @@ function renderRecords(){const allowed=new Set([...data.levels.map(l=>l.id),...L
 
 /* ===== SETTINGS／編集 ===== */
 function fillEditor(){const l=data.levels.find(x=>x.id===$('edit-level').value)||current();$('edit-name').value=l.name;$('edit-cat').value=l.cat;$('edit-count').value=l.count;$('edit-questions').value=l.items.map(q=>q.text+','+q.read).join('\n');$('edit-order').value=l.order||'random';[$('star3').value,$('star2').value,$('star1').value]=l.thresholds||[2.5,4,6];}
-function renderSettings(){const s=$('edit-level'),v=s.value||data.current;s.innerHTML=data.levels.map((l,i)=>`<option value="${esc(l.id)}">Lv.${i+1} ${esc(l.name)}</option>`).join('');s.value=data.levels.some(l=>l.id===v)?v:data.current;fillEditor();$('voice-enabled').checked=!!data.settings.voice;$('result-voice').checked=!!data.settings.resultVoice;$('show-timer').checked=!!data.settings.timer;$('voice-rate').value=data.settings.rate;$('rate-label').textContent=data.settings.rate+'倍';$('slow-sec').value=data.settings.slowSec;if($('bgm-volume'))$('bgm-volume').value=Math.round(bgmVol()*100);if($('bgm-level-label'))$('bgm-level-label').textContent=Math.round(bgmVol()*100)+'%';loadVoices();}
+function renderSettings(){const s=$('edit-level'),v=s.value||data.current;s.innerHTML=data.levels.map((l,i)=>`<option value="${esc(l.id)}">Lv.${i+1} ${esc(l.name)}</option>`).join('');s.value=data.levels.some(l=>l.id===v)?v:data.current;fillEditor();renderStartPosition();$('voice-enabled').checked=!!data.settings.voice;$('result-voice').checked=!!data.settings.resultVoice;$('show-timer').checked=!!data.settings.timer;$('voice-rate').value=data.settings.rate;$('rate-label').textContent=data.settings.rate+'倍';$('slow-sec').value=data.settings.slowSec;if($('bgm-volume'))$('bgm-volume').value=Math.round(bgmVol()*100);if($('bgm-level-label'))$('bgm-level-label').textContent=Math.round(bgmVol()*100)+'%';loadVoices();}
 function getThresholds(){const t=[$('star3').value,$('star2').value,$('star1').value].map(Number);if(t.some(n=>!Number.isFinite(n)||n<=0)||t[0]>t[1]||t[1]>t[2]){alert('★3 ≦ ★2 ≦ ★1 にしてください。');return null;}return t;}
-function saveLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const l=data.levels.find(x=>x.id===$('edit-level').value);if(!l)return;const name=$('edit-name').value.trim(),lines=$('edit-questions').value.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean),items=[];for(const line of lines){const [text,...tail]=line.split(/[,，|｜]/),read=tail.join(',').trim();if(!text?.trim()||!read)return alert('問題は「文字,読み」で入力してください。');if(items.some(x=>x.text===text.trim()&&x.read===read))return alert('同じ問題が重複しています。');items.push({id:'q_'+items.length+'_'+text.trim(),text:text.trim(),read});}const count=Number($('edit-count').value),t=getThresholds();if(!t)return;if(!name||!items.length||!Number.isInteger(count)||count<1||count>items.length)return alert('レベル名・出題数を確認してください。');Object.assign(l,{name,cat:'mixed',count,items,order:$('edit-order').value,thresholds:t});persist();updateHome();alert('レベルを保存しました！');}
+function saveLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const l=data.levels.find(x=>x.id===$('edit-level').value);if(!l)return;const name=$('edit-name').value.trim(),lines=$('edit-questions').value.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean),items=[];for(const line of lines){const [text,...tail]=line.split(/[,，|｜]/),read=tail.join(',').trim();if(!text?.trim()||!read)return alert('問題は「文字,読み」で入力してください。');if(items.some(x=>x.text===text.trim()&&x.read===read))return alert('同じ問題が重複しています。');items.push({id:'q_'+items.length+'_'+text.trim(),text:text.trim(),read});}const count=Number($('edit-count').value),t=getThresholds();if(!t)return;if(!name||!items.length||!Number.isInteger(count)||count<1||count>items.length)return alert('レベル名・出題数を確認してください。');Object.assign(l,{name,cat:'mixed',count,items,order:$('edit-order').value,thresholds:t});persist();updateHome();renderStartPosition();alert('レベルを保存しました！');}
 function saveThresholds(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const l=data.levels.find(x=>x.id===$('edit-level').value),t=getThresholds();if(l&&t){l.thresholds=t;persist();alert('保存しました！');}}
 function settingsChanged(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}Object.assign(data.settings,{voice:$('voice-enabled').checked,resultVoice:$('result-voice').checked,timer:$('show-timer').checked,rate:Number($('voice-rate').value),voiceURI:$('voice-select').value,slowSec:Math.max(.1,Number($('slow-sec').value)||3.5)});$('rate-label').textContent=data.settings.rate+'倍';persist();}
 function addLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const l={...clone(baseLevels[0]),id:'custom_'+Date.now(),name:'あたらしいレベル '+(data.levels.length+1)};data.levels.push(l);persist();renderSettings();$('edit-level').value=l.id;fillEditor();}
 function deleteLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}if(data.levels.length<2||!confirm('このレベルを削除しますか？'))return;const id=$('edit-level').value;data.levels=data.levels.filter(l=>l.id!==id);if(data.current===id)data.current=data.levels[0].id;persist();renderSettings();}
-function resetLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const id=$('edit-level').value,l=baseLevels.find(x=>x.id===id);if(!l)return alert('追加したレベルは初期化できません。');if(!confirm('初期状態に戻しますか？'))return;data.levels[data.levels.findIndex(x=>x.id===id)]=clone(l);persist();fillEditor();}
+function resetLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const id=$('edit-level').value,l=baseLevels.find(x=>x.id===id);if(!l)return alert('追加したレベルは初期化できません。');if(!confirm('初期状態に戻しますか？'))return;data.levels[data.levels.findIndex(x=>x.id===id)]=clone(l);persist();fillEditor();renderStartPosition();}
 function exportData(){const b=new Blob([JSON.stringify({type:'surasura_star',data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='surasura_star_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function importData(file){if(!file||!syncCanEdit())return;const originalAccount=account;file.text().then(s=>{if(account!==originalAccount||!syncCanEdit())throw Error('Account changed');const obj=JSON.parse(s);if(obj.type&&obj.type!=='surasura_star')throw Error('別アプリのバックアップ');const d=obj.type==='surasura_star'?obj.data:obj;if(!Array.isArray(d?.levels)||!Array.isArray(d?.records))throw Error('形式エラー');if(!confirm('現在の設定と記録を置き換えますか？'))return;data={...data,...d,settings:normalizeSettings(d.settings),levelCatalogVersion:''};reconcileLevels();persist();showPage('records',{force:true});alert('復元しました！');}).catch(()=>alert('バックアップを読み込めませんでした。'));}
 
@@ -798,6 +820,7 @@ function buildSettings(){
   if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、クイズ ピンポン02-2、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';block.append(p);}
 }
 function bind(){
+  $('apply-start-position').onclick=applyStartPosition;
   $('btn-start').onclick=()=>startGame();$('btn-start-level').onclick=()=>startGame();
   $('home-select-level').onclick=()=>showPage('levels');$('home-select-level').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPage('levels');}};
   $('btn-yes').onclick=()=>answer(true);$('btn-no').onclick=()=>answer(false);$('btn-next').onclick=()=>{};
