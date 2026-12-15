@@ -202,7 +202,6 @@ function restoreBgmAudio(){
 }
 try{navigator.audioSession?.addEventListener('statechange',()=>{if(navigator.audioSession.state!=='interrupted')restoreBgmAudio();});}catch(_){}
 function setBgmStatus(msg){if($('bgm-status'))$('bgm-status').textContent=msg;if($('bgm-preview'))$('bgm-preview').textContent=previewing?'■ 試聴を止める':'▶ BGMを試聴する';}
-function setBgmVol(n){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}data.settings.bgmLevel=Math.max(0,Math.min(.25,Number(n)||0));if(ctx)bgmGain.gain.setTargetAtTime(bgmVol(),ctx.currentTime,.02);$('bgm-level-label').textContent=Math.round(bgmVol()*100)+'%';persist();}
 // Original 8-bar stage-pop loop. All audio generated locally, no remote fetch.
 function makeStarBgm(c){
   const rate=22050,beat=60/124,bars=8,len=Math.round(beat*4*bars*rate);
@@ -303,7 +302,6 @@ function startBgm(){
 }
 function pauseBgm(){++bgmReq;if(bgmSource&&ctx){bgmPos=Math.max(0,ctx.currentTime-bgmStarted);const s=bgmSource;bgmSource=null;try{s.stop();s.disconnect();}catch(_){}}}
 function stopBgm(){pauseBgm();bgmPos=0;previewing=false;if(bgmKind==='star-original'){bgmBuffer=null;bgmLoading=null;}setBgmStatus('BGMを試聴できます');}
-function togglePreview(){if(page!=='settings')return;if(previewing)stopBgm();else{previewing=true;startBgm();}}
 
 /* ===== 録音済み「いくぞー！」: Base64→AudioBuffer、別音声として再生 ===== */
 let cueBuffer=null,cuePromise=null,cueSource=null;
@@ -382,7 +380,6 @@ function stopJingle(){if(typeof jingleTask==='function')jingleTask();jingleTask=
 /* ===== 日本語読み上げ：タップで初期化／無音時は再試行 ===== */
 const voiceList=()=>('speechSynthesis' in window?speechSynthesis.getVoices():[]);
 function selectedVoice(){const vs=voiceList(),v=vs.find(x=>x.voiceURI===data.settings.voiceURI);return v||vs.find(x=>String(x.lang).startsWith('ja')&&/Kyoko|Haruka/.test(x.name))||vs.find(x=>String(x.lang).startsWith('ja'))||null;}
-function loadVoices(){const el=$('voice-select');if(!el)return;const list=voiceList().filter(v=>String(v.lang).startsWith('ja')),saved=data.settings.voiceURI;el.innerHTML='<option value="">端末の標準</option>'+list.map(v=>`<option value="${esc(v.voiceURI)}">${esc(v.name)}</option>`).join('');el.value=list.some(v=>v.voiceURI===saved)?saved:'';}
 let voicePrimed=false;
 function primeSpeechGesture(){
   if(voicePrimed||!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window))return;
@@ -784,41 +781,11 @@ function renderMistakes(){const rows=reviewRows().sort((a,b)=>b.wrong-a.wrong);$
 function renderRecords(){const allowed=new Set([...data.levels.map(l=>l.id),...LEGACY_LEVEL_IDS]),records=data.records.filter(r=>allowed.has(r.levelId)||(r.levelId==='review'&&r.entries?.some(e=>data.levels.some(l=>l.items.some(q=>itemKey(q)===itemKey(e)))))),full=records.filter(r=>r.correct===r.entries?.length&&!r.review);$('summary-records').innerHTML=`<p class="help">プレイ ${records.length}回 ｜ 全問正解 ${full.length}回</p>`;$('records-list').innerHTML=records.length?records.slice(0,200).map(r=>`<div class="record-card"><div class="record-head"><strong>${esc(r.levelName||'ゲーム')}</strong><span>${'★'.repeat(r.stars||0)}${'☆'.repeat(3-(r.stars||0))}</span></div><div class="record-meta">${new Date(r.at).toLocaleString('ja-JP')} ｜ ${sec(r.totalMs)}秒 ｜ ${r.correct}/${r.entries.length}問正解</div><details><summary>1問ずつ見る・○×を訂正する</summary><div class="record-detail">${r.entries.map((e,i)=>`<div class="record-q"><div><strong>${esc(e.text)}</strong><br><small>${esc(e.read)}</small></div><div>${sec(e.ms)}秒</div><button data-record="${esc(r.id)}" data-i="${i}">${e.ok?'○':'×'} 訂正</button></div>`).join('')}</div></details></div>`).join(''):'<p class="help">まだ記録がありません。</p>';$('records-list').querySelectorAll('[data-record]').forEach(b=>b.addEventListener('click',()=>{const r=data.records.find(x=>x.id===b.dataset.record),e=r?.entries[Number(b.dataset.i)];if(e){e.ok=!e.ok;refreshStats(r);persist();renderRecords();}}));}
 
 /* ===== SETTINGS／編集 ===== */
-function fillEditor(){const l=data.levels.find(x=>x.id===$('edit-level').value)||current();$('edit-name').value=l.name;$('edit-cat').value=l.cat;$('edit-count').value=l.count;$('edit-questions').value=l.items.map(q=>q.text+','+q.read).join('\n');$('edit-order').value=l.order||'random';[$('star3').value,$('star2').value,$('star1').value]=l.thresholds||[2.5,4,6];}
-function renderSettings(){const s=$('edit-level'),v=s.value||data.current;s.innerHTML=data.levels.map((l,i)=>`<option value="${esc(l.id)}">Lv.${i+1} ${esc(l.name)}</option>`).join('');s.value=data.levels.some(l=>l.id===v)?v:data.current;fillEditor();renderStartPosition();$('voice-enabled').checked=!!data.settings.voice;$('result-voice').checked=!!data.settings.resultVoice;$('show-timer').checked=!!data.settings.timer;$('voice-rate').value=data.settings.rate;$('rate-label').textContent=data.settings.rate+'倍';$('slow-sec').value=data.settings.slowSec;if($('bgm-volume'))$('bgm-volume').value=Math.round(bgmVol()*100);if($('bgm-level-label'))$('bgm-level-label').textContent=Math.round(bgmVol()*100)+'%';loadVoices();}
-function getThresholds(){const t=[$('star3').value,$('star2').value,$('star1').value].map(Number);if(t.some(n=>!Number.isFinite(n)||n<=0)||t[0]>t[1]||t[1]>t[2]){alert('★3 ≦ ★2 ≦ ★1 にしてください。');return null;}return t;}
-function saveLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const l=data.levels.find(x=>x.id===$('edit-level').value);if(!l)return;const name=$('edit-name').value.trim(),lines=$('edit-questions').value.trim().split(/\r?\n/).map(x=>x.trim()).filter(Boolean),items=[];for(const line of lines){const [text,...tail]=line.split(/[,，|｜]/),read=tail.join(',').trim();if(!text?.trim()||!read)return alert('問題は「文字,読み」で入力してください。');if(items.some(x=>x.text===text.trim()&&x.read===read))return alert('同じ問題が重複しています。');items.push({id:'q_'+items.length+'_'+text.trim(),text:text.trim(),read});}const count=Number($('edit-count').value),t=getThresholds();if(!t)return;if(!name||!items.length||!Number.isInteger(count)||count<1||count>items.length)return alert('レベル名・出題数を確認してください。');Object.assign(l,{name,cat:'mixed',count,items,order:$('edit-order').value,thresholds:t});persist();updateHome();renderStartPosition();alert('レベルを保存しました！');}
-function saveThresholds(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const l=data.levels.find(x=>x.id===$('edit-level').value),t=getThresholds();if(l&&t){l.thresholds=t;persist();alert('保存しました！');}}
-function settingsChanged(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}Object.assign(data.settings,{voice:$('voice-enabled').checked,resultVoice:$('result-voice').checked,timer:$('show-timer').checked,rate:Number($('voice-rate').value),voiceURI:$('voice-select').value,slowSec:Math.max(.1,Number($('slow-sec').value)||3.5)});$('rate-label').textContent=data.settings.rate+'倍';persist();}
-function addLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const l={...clone(baseLevels[0]),id:'custom_'+Date.now(),name:'あたらしいレベル '+(data.levels.length+1)};data.levels.push(l);persist();renderSettings();$('edit-level').value=l.id;fillEditor();}
-function deleteLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}if(data.levels.length<2||!confirm('このレベルを削除しますか？'))return;const id=$('edit-level').value;data.levels=data.levels.filter(l=>l.id!==id);if(data.current===id)data.current=data.levels[0].id;persist();renderSettings();}
-function resetLevel(){if(!syncCanEdit()){alert('ログイン・同期を確認してください。');return;}const id=$('edit-level').value,l=baseLevels.find(x=>x.id===id);if(!l)return alert('追加したレベルは初期化できません。');if(!confirm('初期状態に戻しますか？'))return;data.levels[data.levels.findIndex(x=>x.id===id)]=clone(l);persist();fillEditor();renderStartPosition();}
+function renderSettings(){renderStartPosition();}
 function exportData(){const b=new Blob([JSON.stringify({type:'surasura_star',data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='surasura_star_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function importData(file){if(!file||!syncCanEdit())return;const originalAccount=account;file.text().then(s=>{if(account!==originalAccount||!syncCanEdit())throw Error('Account changed');const obj=JSON.parse(s);if(obj.type&&obj.type!=='surasura_star')throw Error('別アプリのバックアップ');const d=obj.type==='surasura_star'?obj.data:obj;if(!Array.isArray(d?.levels)||!Array.isArray(d?.records))throw Error('形式エラー');if(!confirm('現在の設定と記録を置き換えますか？'))return;data={...data,...d,settings:normalizeSettings(d.settings),levelCatalogVersion:''};reconcileLevels();persist();showPage('records',{force:true});alert('復元しました！');}).catch(()=>alert('バックアップを読み込めませんでした。'));}
 
 
-function buildSettings(){
-  $('edit-cat').innerHTML='<option value="mixed">ひらがな・カタカナ混合</option>';
-  $('edit-cat').value='mixed';
-  // 以前の版と同じくresult-voiceを正解の音声ON/OFFにする
-  $('edit-questions').placeholder='あかい バス,あかい バス\nパンを たべる,パンを たべる';
-  document.querySelectorAll('#page-edit .help').forEach(el=>{
-    if(el.textContent.includes('漢字や言葉は'))el.textContent='ひらがな・カタカナの文章と読みを入力してね。';
-  });
-  // 慣れるまで基準を設定で変更可能にする（初期値3.5秒）。
-  const slowInput=$('slow-sec');
-  const slowLabel=document.querySelector('label[for="slow-sec"]');
-  if(slowLabel)slowLabel.textContent='ゆっくり○の基準（単語の秒数・ほかの問題は長さに応じて調整）';
-  const unused=$('voice-enabled')?.closest('label');if(unused)unused.style.display='none';
-  const input=$('result-voice'),label=input?.closest('label');if(label){label.textContent='';label.append(input,document.createTextNode(' 答え合わせの音声（おすすめ）'));}
-  const block=$('voice-select').closest('.settings-block');
-  if(!$('bgm-volume')){const box=document.createElement('div');box.style.cssText='margin-top:14px;display:flex;flex-direction:column;gap:8px';box.innerHTML=`<label for="bgm-volume">BGM音量：<b id="bgm-level-label">${Math.round(bgmVol()*100)}%</b></label><input id="bgm-volume" type="range" min="0" max="20" step="1" value="${Math.round(bgmVol()*100)}">`;block.append(box);$('bgm-volume').addEventListener('input',e=>setBgmVol(Number(e.target.value)/100));}
-  if(!$('bgm-preview')){const b=document.createElement('button');b.id='bgm-preview';b.className='btn';b.type='button';b.textContent='▶ BGMを試聴する';b.onclick=togglePreview;block.append(b);}
-  if(!$('bgm-status')){const p=document.createElement('p');p.id='bgm-status';p.className='help';block.append(p);}
-  const old=$('otologic-credit');if(old)old.style.display='none';
-  document.querySelectorAll('#page-edit .help').forEach(el=>{if(el.textContent.includes('読み上げが動かない時は「つぎへ」'))el.textContent='読み上げが動かなくても○×で進めます。';});
-  if(!$('bgm-danmaku-credit')){const p=document.createElement('p');p.id='bgm-danmaku-credit';p.className='help';p.innerHTML='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、クイズ ピンポン02-2、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';block.append(p);}
-}
 function bind(){
   $('apply-start-position').onclick=applyStartPosition;
   $('btn-start').onclick=()=>startGame();$('btn-start-level').onclick=()=>startGame();
@@ -833,9 +800,6 @@ function bind(){
   $('resume-btn').onclick=()=>{$('pause-cover').classList.add('hidden');resumeTimer();startBgm();};
   $('quit-btn').onclick=()=>{run=null;cancelSequence();showPage('home',{force:true});};
   $('start-review').onclick=()=>startGame(true);
-  $('edit-level').onchange=fillEditor;$('save-level').onclick=saveLevel;$('save-thresholds').onclick=saveThresholds;$('add-level').onclick=addLevel;$('delete-level').onclick=deleteLevel;$('reset-level').onclick=resetLevel;
-  ['voice-enabled','result-voice','show-timer','voice-rate','voice-select','slow-sec'].forEach(id=>$(id).onchange=settingsChanged);
-  $('voice-rate').oninput=()=>{$('rate-label').textContent=$('voice-rate').value+'倍';};
   $('export-json').onclick=exportData;$('import-json').onclick=()=>$('import-file').click();$('import-file').onchange=e=>importData(e.target.files?.[0]);
   $('clear-records').onclick=()=>{if(!syncCanEdit())return;if(confirm(account?'クラウドを含む記録をすべて削除しますか？':'記録をすべて削除しますか？')){data.records=[];persist();alert('削除しました');}};
   document.addEventListener('visibilitychange',()=>{
@@ -856,7 +820,6 @@ function bind(){
     }
   });
   window.addEventListener('pagehide',()=>{if(page==='quiz')pauseTimer();});
-  if('speechSynthesis' in window)speechSynthesis.addEventListener?.('voiceschanged',loadVoices);
 }
 
 /* ===== v4.8: 指定された表示だけ／録音再生の改修 ===== */
@@ -995,12 +958,7 @@ function bind(){
   };
 }
 createOverlay();
-buildSettings();
 
-// 音源変更に合わせ、設定画面のクレジットも修正。
-if($('bgm-danmaku-credit')){
-  $('bgm-danmaku-credit').textContent='音源：蒼風の一閃 / Hiraoka Kotaro（Prismatic Tone）、クイズ ピンポン02-2、歓声 群衆01-6 / OtoLogic（CC BY 4.0）。';
-}
 bind();
 showPage('home',{force:true});
   
