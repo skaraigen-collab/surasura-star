@@ -15,7 +15,7 @@ const esc = x => String(x ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt
 const KEY = 'surasura_star_mixed_v1';
 const CATALOG = 'star_reading_v3_624';
 const LEGACY_LEVEL_IDS=["mix01","mix02","mix03","mix04","mix05"];
-const MIC_URL = './star-microphone.png';
+const MIC_URL = './star-microphone-blue.png';
 const CUE_B64 = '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';
 
 /* ひらがな・カタカナ混合の音読用初期問題（仮カリキュラム） */
@@ -89,6 +89,7 @@ async function syncNow(refresh=true){const a=account;if(!a)return authReady;if(a
 function syncCanEdit(){return authReady&&!busy&&!syncStarting&&(!account||account.ready&&!account.loading&&!account.conflict);}
 function syncAbortQuiz(){if(run||page==='quiz'){cancelSequence();stopBgm();run=null;$('clearOverlay').classList.remove('visible');showPage('sync',{force:true});}}
 async function onAuth(user){
+ if(privateArt.uid!==user?.uid)resetPrivateArt();
  if(authReady&&account&&user?.uid===account.uid){busy=false;syncUI();return;}
  const returnHome=!busy&&page==='home'&&!run;
  clearTimeout(syncTimer);syncAbortQuiz();
@@ -748,6 +749,77 @@ function endResult(home){
 /* ===== 画面遷移／メニュー ===== */
 
 const pageIds={levels:'levels',quiz:'quiz',records:'logs',mistakes:'wrong',settings:'edit',sync:'sync'};
+
+const ART_COLORS=['white','blue','pink','yellow','red'];
+const ART_LEVELS=[1,6,12,18,24];
+let privateArt={uid:null,urls:[],loading:false,done:false,error:false,uploading:false,request:0};
+function resetPrivateArt(){
+ for(const url of privateArt.urls)URL.revokeObjectURL(url);
+ privateArt={uid:null,urls:[],loading:false,done:false,error:false,uploading:false,request:0};
+ $('private-star-members')?.replaceChildren();
+ document.body.classList.remove('private-star-home');
+}
+function artDoc(uid,color){return sdk.doc(db,'users',uid,'surasuraStarArt',color);}
+function artAllowed(a){return !!(a&&account===a&&auth?.currentUser?.uid===a.uid&&a.ready&&sdk&&db);}
+function pngBytes(b){return b instanceof Uint8Array&&b.length>8&&b.length<=800000&&[137,80,78,71,13,10,26,10].every((n,i)=>b[i]===n);}
+function renderPrivateArt(lv=data.levels.indexOf(current())+1){
+ const root=$('private-star-members');if(!root)return;
+ const show=page==='home'&&artAllowed(account)&&privateArt.uid===account.uid&&privateArt.urls.length===5;
+ document.body.classList.toggle('private-star-home',!!show);
+ if(!show){root.replaceChildren();return;}
+ const count=ART_LEVELS.filter(n=>lv>=n).length;
+ if(root.children.length===count&&root.dataset.uid===privateArt.uid)return;
+ root.dataset.uid=privateArt.uid;root.dataset.count=String(count);root.replaceChildren();
+ for(let i=0;i<count;i++){const img=document.createElement('img');img.src=privateArt.urls[i];img.alt='';img.draggable=false;root.append(img);}
+}
+function renderArtSettings(){
+ const a=account,input=$('private-art-input'),status=$('private-art-status');if(!input||!status)return;
+ input.disabled=!artAllowed(a)||privateArt.uploading;
+ status.textContent=!artAllowed(a)?'Googleログイン・同期後に画像を登録できます。':privateArt.uploading?'画像を登録しています…':privateArt.loading?'画像を確認しています…':privateArt.urls.length===5?'5人分の画像を登録済みです。':privateArt.error?'画像の読み込みに失敗しました。':'画像はまだ登録されていません。';
+}
+async function loadPrivateArt(a=account,force=false){
+ if(!artAllowed(a))return;
+ if(privateArt.uid!==a.uid){resetPrivateArt();privateArt.uid=a.uid;}
+ const state=privateArt;if(!force&&(state.loading||state.done))return;
+ const request=++state.request;state.loading=true;state.error=false;renderArtSettings();
+ try{
+  const snaps=await Promise.all(ART_COLORS.map(color=>sdk.getDocFromServer(artDoc(a.uid,color))));
+  if(privateArt!==state||state.request!==request||!artAllowed(a))return;
+  const blobs=snaps.map(s=>s.exists()?s.data().png?.toUint8Array?.():null);
+  for(const url of state.urls)URL.revokeObjectURL(url);
+  state.urls=blobs.every(pngBytes)?blobs.map(b=>URL.createObjectURL(new Blob([b],{type:'image/png'}))):[];
+  $('private-star-members').replaceChildren();state.done=true;
+ }catch(e){if(privateArt===state&&state.request===request){state.error=true;state.done=true;console.warn('Private art unavailable',e);}}
+ finally{if(privateArt===state&&state.request===request){state.loading=false;renderPrivateArt();renderArtSettings();}}
+}
+async function importPrivateArt(files){
+ const a=account;if(!artAllowed(a)||privateArt.uploading||!files.length)return;
+ if(privateArt.uid!==a.uid){resetPrivateArt();privateArt.uid=a.uid;}
+ const state=privateArt;state.uploading=true;renderArtSettings();
+ try{
+  let pixels;
+  if(files.length===1&&files[0].name.toLowerCase().endsWith('.json')){
+   if(files[0].size>6000000)throw Error('画像パックが大きすぎます');
+   const obj=JSON.parse(await files[0].text());
+   if(obj.format!=='surasura-star-private-art-v1')throw Error('画像パックの形式が違います');
+   pixels=ART_COLORS.map(color=>Uint8Array.from(atob(obj.images[color]),ch=>ch.charCodeAt(0)));
+  }else{
+   if(files.length!==5)throw Error('5枚のPNGを選択してください');
+   const byName=new Map(files.map(f=>[f.name.toLowerCase(),f]));
+   pixels=await Promise.all(ART_COLORS.map(async color=>{const f=byName.get(color+'.png');if(!f||f.size>800000)throw Error('ファイル名またはサイズが違います');return new Uint8Array(await f.arrayBuffer());}));
+  }
+  if(!pixels.every(pngBytes))throw Error('画像の形式またはサイズが違います');
+  if(privateArt!==state||!artAllowed(a))return;
+  const batch=sdk.writeBatch(db);
+  ART_COLORS.forEach((color,i)=>batch.set(artDoc(a.uid,color),{png:sdk.Bytes.fromUint8Array(pixels[i]),updatedAt:sdk.serverTimestamp()}));
+  await batch.commit();
+  if(privateArt!==state||!artAllowed(a))return;
+  await loadPrivateArt(a,true);
+  if(privateArt===state&&artAllowed(a))alert(state.urls.length===5&&!state.error?'本人限定の画像を登録しました。学習記録は変更していません。':'保存後の確認ができませんでした。');
+ }catch(e){console.warn('Private artwork import failed',e);if(privateArt===state&&artAllowed(a))alert('画像登録に失敗しました。'+(e.message||''));}
+ finally{if(privateArt===state){state.uploading=false;renderArtSettings();}}
+}
+
 function updateHome(){
   const p=ensureDaily(),l=current();
   $('home-lv').textContent=data.levels.indexOf(l)+1;
@@ -755,6 +827,7 @@ function updateHome(){
   $('home-count').textContent=stageCaption(p);
   $('btn-start').disabled=lessonDoneToday(p);
   $('btn-start-level').disabled=lessonDoneToday(p);
+  renderPrivateArt(data.levels.indexOf(l)+1);void loadPrivateArt();
 }
 function closeMenu(resume=false){$('nav-menu').classList.remove('open');$('nav-menu').setAttribute('aria-hidden','true');if(resume&&page==='quiz'&&!document.hidden){resumeTimer();startBgm();}}
 function showPage(target,{force=false}={}){
@@ -781,12 +854,13 @@ function renderMistakes(){const rows=reviewRows().sort((a,b)=>b.wrong-a.wrong);$
 function renderRecords(){const allowed=new Set([...data.levels.map(l=>l.id),...LEGACY_LEVEL_IDS]),records=data.records.filter(r=>allowed.has(r.levelId)||(r.levelId==='review'&&r.entries?.some(e=>data.levels.some(l=>l.items.some(q=>itemKey(q)===itemKey(e)))))),full=records.filter(r=>r.correct===r.entries?.length&&!r.review);$('summary-records').innerHTML=`<p class="help">プレイ ${records.length}回 ｜ 全問正解 ${full.length}回</p>`;$('records-list').innerHTML=records.length?records.slice(0,200).map(r=>`<div class="record-card"><div class="record-head"><strong>${esc(r.levelName||'ゲーム')}</strong><span>${'★'.repeat(r.stars||0)}${'☆'.repeat(3-(r.stars||0))}</span></div><div class="record-meta">${new Date(r.at).toLocaleString('ja-JP')} ｜ ${sec(r.totalMs)}秒 ｜ ${r.correct}/${r.entries.length}問正解</div><details><summary>1問ずつ見る・○×を訂正する</summary><div class="record-detail">${r.entries.map((e,i)=>`<div class="record-q"><div><strong>${esc(e.text)}</strong><br><small>${esc(e.read)}</small></div><div>${sec(e.ms)}秒</div><button data-record="${esc(r.id)}" data-i="${i}">${e.ok?'○':'×'} 訂正</button></div>`).join('')}</div></details></div>`).join(''):'<p class="help">まだ記録がありません。</p>';$('records-list').querySelectorAll('[data-record]').forEach(b=>b.addEventListener('click',()=>{const r=data.records.find(x=>x.id===b.dataset.record),e=r?.entries[Number(b.dataset.i)];if(e){e.ok=!e.ok;refreshStats(r);persist();renderRecords();}}));}
 
 /* ===== SETTINGS／編集 ===== */
-function renderSettings(){renderStartPosition();}
+function renderSettings(){renderStartPosition();renderArtSettings();void loadPrivateArt();}
 function exportData(){const b=new Blob([JSON.stringify({type:'surasura_star',data},null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='surasura_star_backup_'+new Date().toISOString().slice(0,10)+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 function importData(file){if(!file||!syncCanEdit())return;const originalAccount=account;file.text().then(s=>{if(account!==originalAccount||!syncCanEdit())throw Error('Account changed');const obj=JSON.parse(s);if(obj.type&&obj.type!=='surasura_star')throw Error('別アプリのバックアップ');const d=obj.type==='surasura_star'?obj.data:obj;if(!Array.isArray(d?.levels)||!Array.isArray(d?.records))throw Error('形式エラー');if(!confirm('現在の設定と記録を置き換えますか？'))return;data={...data,...d,settings:normalizeSettings(d.settings),levelCatalogVersion:''};reconcileLevels();persist();showPage('records',{force:true});alert('復元しました！');}).catch(()=>alert('バックアップを読み込めませんでした。'));}
 
 
 function bind(){
+  $('private-art-input').onchange=e=>{const files=Array.from(e.target.files||[]);e.target.value='';void importPrivateArt(files);};
   $('apply-start-position').onclick=applyStartPosition;
   $('btn-start').onclick=()=>startGame();$('btn-start-level').onclick=()=>startGame();
   $('home-select-level').onclick=()=>showPage('levels');$('home-select-level').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();showPage('levels');}};
