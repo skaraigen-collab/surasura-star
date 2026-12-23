@@ -1191,17 +1191,33 @@ body.is-game .letter.sentence.extra-long{font-size:clamp(23px,6.2vw,34px);}
 @media(max-height:650px){body.is-game .letter-card{height:clamp(190px,49dvh,310px);padding:12px;}}
 @media(prefers-reduced-motion:reduce){#clearOverlay.visible .clear-title{animation:none;}}
 
+/* The original home artwork (curtains, jewel logo and ornaments), with only
+   the person removed. Stage is separate from the authenticated portraits. */
 .private-star-stage{display:none;}
-body.is-home.private-star-home{background:radial-gradient(ellipse at 50% 28%,#768ed3 0%,#293774 38%,#111b4c 70%,#171633 100%);}
-body.is-home.private-star-home .app-shell{position:relative;isolation:isolate;}
-body.is-home.private-star-home .private-star-stage{display:flex;position:absolute;inset:max(18px,env(safe-area-inset-top)) 4px 147px;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;overflow:hidden;}
-.private-star-title{font-size:clamp(25px,7vw,38px);font-weight:900;color:#fff7df;text-align:center;text-shadow:0 2px 0 #9b6d32,0 0 18px #d8b8ff;margin:16px 0 8px;}
-#private-star-members{display:flex;align-items:flex-end;justify-content:center;min-height:0;flex:1;width:100%;padding:0 3px;overflow:hidden;}
-#private-star-members img{display:block;min-width:0;object-fit:contain;object-position:center bottom;width:min(60%,250px);height:100%;max-height:540px;}
-#private-star-members[data-count="2"] img{width:53%;margin:0 -2%;}
-#private-star-members[data-count="3"] img{width:39%;margin:0 -3%;}
-#private-star-members[data-count="4"] img{width:30%;margin:0 -2.4%;}
-#private-star-members[data-count="5"] img{width:24%;margin:0 -2%;}
-body.is-home.private-star-home .main-area{position:relative;z-index:1;}
+body.is-home.private-star-home{background:#0b2252;}
+body.is-home.private-star-home .app-shell{position:relative;isolation:isolate;max-width:min(100%,calc(100dvh * 850 / 1510));}
+body.is-home.private-star-home .private-star-stage{display:block;position:absolute;inset:0;pointer-events:none;overflow:hidden;background:url("star-stage-original-clean.webp") center / 100% 100% no-repeat;}
+/* Preserve the original logo pixels rather than replacing them with text. */
+.private-star-stage::before{content:"";position:absolute;inset:0;background:url("star-background.webp") center / 100% 100% no-repeat;mask-image:linear-gradient(to bottom,#000 0%,#000 15.7%,transparent 17.35%);z-index:1;}
+#private-star-members{position:absolute;inset:18% 0 11%;overflow:hidden;isolation:isolate;mask-image:linear-gradient(to bottom,#000 0%,#000 82%,transparent 100%);}
+#private-star-members img{position:absolute;display:block;bottom:0;left:50%;transform:translateX(-50%);width:91%;height:100%;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 3px 6px #171d5250);}
+#private-star-members[data-count="2"] img{width:59%;height:100%;}
+#private-star-members[data-count="2"] img:nth-child(1){left:27%;z-index:2;}
+#private-star-members[data-count="2"] img:nth-child(2){left:75%;bottom:3%;}
+#private-star-members[data-count="3"] img{width:45%;height:100%;}
+#private-star-members[data-count="3"] img:nth-child(1){left:19%;bottom:8%;}
+#private-star-members[data-count="3"] img:nth-child(2){left:50%;z-index:2;}
+#private-star-members[data-count="3"] img:nth-child(3){left:81%;bottom:8%;}
+#private-star-members[data-count="4"] img{width:39%;height:100%;}
+#private-star-members[data-count="4"] img:nth-child(1){left:16%;bottom:12%;}
+#private-star-members[data-count="4"] img:nth-child(2){left:39%;z-index:2;}
+#private-star-members[data-count="4"] img:nth-child(3){left:63%;bottom:10%;}
+#private-star-members[data-count="4"] img:nth-child(4){left:85%;z-index:1;}
+#private-star-members[data-count="5"] img{width:36%;height:100%;}
+#private-star-members[data-count="5"] img:nth-child(1){left:14%;bottom:19%;}
+#private-star-members[data-count="5"] img:nth-child(2){left:32%;bottom:5%;z-index:1;}
+#private-star-members[data-count="5"] img:nth-child(3){left:50%;bottom:0;z-index:3;}
+#private-star-members[data-count="5"] img:nth-child(4){left:68%;bottom:5%;z-index:1;}
+#private-star-members[data-count="5"] img:nth-child(5){left:86%;bottom:19%;}
+body.is-home.private-star-home .main-area{position:relative;z-index:2;}
 #private-art-input{max-width:100%;font-size:14px;}
-@media(max-height:650px){body.is-home.private-star-home .private-star-stage{bottom:128px;}.private-star-title{margin:8px 0 2px;}}

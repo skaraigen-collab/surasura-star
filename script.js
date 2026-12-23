@@ -751,6 +751,9 @@ function endResult(home){
 const pageIds={levels:'levels',quiz:'quiz',records:'logs',mistakes:'wrong',settings:'edit',sync:'sync'};
 
 const ART_COLORS=['white','blue','pink','yellow','red'];
+// Storage IDs stay unchanged; only the presentation/unlock order changes.
+const ART_JOIN_ORDER=['pink','blue','white','yellow','red'];
+const ART_FORMATIONS=[['pink'],['pink','blue'],['blue','pink','white'],['blue','pink','white','yellow'],['blue','white','pink','yellow','red']];
 const ART_LEVELS=[1,6,12,18,24];
 let privateArt={uid:null,urls:[],loading:false,done:false,error:false,uploading:false,request:0};
 function resetPrivateArt(){
@@ -767,10 +770,13 @@ function renderPrivateArt(lv=data.levels.indexOf(current())+1){
  const show=page==='home'&&artAllowed(account)&&privateArt.uid===account.uid&&privateArt.urls.length===5;
  document.body.classList.toggle('private-star-home',!!show);
  if(!show){root.replaceChildren();return;}
- const count=ART_LEVELS.filter(n=>lv>=n).length;
+ // A read-only artwork preview does not change the displayed level or records.
+ const preview=Number(new URLSearchParams(location.search).get('artPreview'));
+ const displayLv=ART_LEVELS.includes(preview)?preview:lv;
+ const count=Math.max(1,ART_LEVELS.filter(n=>displayLv>=n).length);
  if(root.children.length===count&&root.dataset.uid===privateArt.uid)return;
  root.dataset.uid=privateArt.uid;root.dataset.count=String(count);root.replaceChildren();
- for(let i=0;i<count;i++){const img=document.createElement('img');img.src=privateArt.urls[i];img.alt='';img.draggable=false;root.append(img);}
+ for(const color of ART_FORMATIONS[count-1]||ART_JOIN_ORDER.slice(0,count)){const img=document.createElement('img');img.src=privateArt.urls[ART_COLORS.indexOf(color)];img.dataset.color=color;img.alt='';img.draggable=false;root.append(img);}
 }
 function renderArtSettings(){
  const a=account,input=$('private-art-input'),status=$('private-art-status');if(!input||!status)return;
