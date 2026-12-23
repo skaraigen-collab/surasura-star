@@ -753,7 +753,7 @@ const pageIds={levels:'levels',quiz:'quiz',records:'logs',mistakes:'wrong',setti
 const ART_COLORS=['white','blue','pink','yellow','red'];
 // Storage IDs stay unchanged; only the presentation/unlock order changes.
 const ART_JOIN_ORDER=['pink','blue','white','yellow','red'];
-const ART_FORMATIONS=[['pink'],['pink','blue'],['blue','pink','white'],['blue','pink','white','yellow'],['blue','white','pink','yellow','red']];
+const ART_FORMATIONS=[['pink'],['blue','pink'],['white','blue','pink'],['white','blue','pink','yellow'],['white','blue','pink','yellow','red']];
 const ART_LEVELS=[1,6,12,18,24];
 let privateArt={uid:null,urls:[],loading:false,done:false,error:false,uploading:false,request:0};
 function resetPrivateArt(){
